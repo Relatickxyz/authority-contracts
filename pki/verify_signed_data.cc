@@ -179,18 +179,6 @@ bool ParsePublicKey(der::Input public_key_spki,
       EVP_pkey_snova37172(),
       EVP_pkey_snova2455(),
       EVP_pkey_snova2965(),
-      EVP_pkey_sphincssha2128fsimple(),
-      EVP_pkey_sphincssha2128ssimple(),
-      EVP_pkey_sphincssha2192fsimple(),
-      EVP_pkey_sphincssha2192ssimple(),
-      EVP_pkey_sphincssha2256fsimple(),
-      EVP_pkey_sphincssha2256ssimple(),
-      EVP_pkey_sphincsshake128fsimple(),
-      EVP_pkey_sphincsshake128ssimple(),
-      EVP_pkey_sphincsshake192fsimple(),
-      EVP_pkey_sphincsshake192ssimple(),
-      EVP_pkey_sphincsshake256fsimple(),
-      EVP_pkey_sphincsshake256ssimple(),
       EVP_pkey_slhdsasha2128s(),
       EVP_pkey_slhdsasha2128f(),
       EVP_pkey_slhdsasha2192s(),
@@ -380,66 +368,6 @@ bool VerifySignedData(SignatureAlgorithm algorithm, der::Input signed_data,
       expected_pkey_id = EVP_PKEY_SNOVA2965;
       digest = EVP_sha512();
       cache_algorithm_name = "Snova2965";
-      break;
-    case SignatureAlgorithm::kSphincssha2128fsimple:
-      expected_pkey_id = EVP_PKEY_SPHINCSSHA2128FSIMPLE;
-      digest = EVP_sha256();
-      cache_algorithm_name = "Sphincssha2128fsimple";
-      break;
-    case SignatureAlgorithm::kSphincssha2128ssimple:
-      expected_pkey_id = EVP_PKEY_SPHINCSSHA2128SSIMPLE;
-      digest = EVP_sha256();
-      cache_algorithm_name = "Sphincssha2128ssimple";
-      break;
-    case SignatureAlgorithm::kSphincssha2192fsimple:
-      expected_pkey_id = EVP_PKEY_SPHINCSSHA2192FSIMPLE;
-      digest = EVP_sha384();
-      cache_algorithm_name = "Sphincssha2192fsimple";
-      break;
-    case SignatureAlgorithm::kSphincssha2192ssimple:
-      expected_pkey_id = EVP_PKEY_SPHINCSSHA2192SSIMPLE;
-      digest = EVP_sha384();
-      cache_algorithm_name = "Sphincssha2192ssimple";
-      break;
-    case SignatureAlgorithm::kSphincssha2256fsimple:
-      expected_pkey_id = EVP_PKEY_SPHINCSSHA2256FSIMPLE;
-      digest = EVP_sha512();
-      cache_algorithm_name = "Sphincssha2256fsimple";
-      break;
-    case SignatureAlgorithm::kSphincssha2256ssimple:
-      expected_pkey_id = EVP_PKEY_SPHINCSSHA2256SSIMPLE;
-      digest = EVP_sha512();
-      cache_algorithm_name = "Sphincssha2256ssimple";
-      break;
-    case SignatureAlgorithm::kSphincsshake128fsimple:
-      expected_pkey_id = EVP_PKEY_SPHINCSSHAKE128FSIMPLE;
-      digest = EVP_sha256();
-      cache_algorithm_name = "Sphincsshake128fsimple";
-      break;
-    case SignatureAlgorithm::kSphincsshake128ssimple:
-      expected_pkey_id = EVP_PKEY_SPHINCSSHAKE128SSIMPLE;
-      digest = EVP_sha256();
-      cache_algorithm_name = "Sphincsshake128ssimple";
-      break;
-    case SignatureAlgorithm::kSphincsshake192fsimple:
-      expected_pkey_id = EVP_PKEY_SPHINCSSHAKE192FSIMPLE;
-      digest = EVP_sha384();
-      cache_algorithm_name = "Sphincsshake192fsimple";
-      break;
-    case SignatureAlgorithm::kSphincsshake192ssimple:
-      expected_pkey_id = EVP_PKEY_SPHINCSSHAKE192SSIMPLE;
-      digest = EVP_sha384();
-      cache_algorithm_name = "Sphincsshake192ssimple";
-      break;
-    case SignatureAlgorithm::kSphincsshake256fsimple:
-      expected_pkey_id = EVP_PKEY_SPHINCSSHAKE256FSIMPLE;
-      digest = EVP_sha512();
-      cache_algorithm_name = "Sphincsshake256fsimple";
-      break;
-    case SignatureAlgorithm::kSphincsshake256ssimple:
-      expected_pkey_id = EVP_PKEY_SPHINCSSHAKE256SSIMPLE;
-      digest = EVP_sha512();
-      cache_algorithm_name = "Sphincsshake256ssimple";
       break;
     case SignatureAlgorithm::kSlhdsasha2128s:
       expected_pkey_id = EVP_PKEY_SLHDSASHA2128S;

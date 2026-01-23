@@ -83,18 +83,6 @@ int x509_digest_sign_algorithm(EVP_MD_CTX *ctx, X509_ALGOR *algor) {
       pkey_id == EVP_PKEY_SNOVA37172 ||
       pkey_id == EVP_PKEY_SNOVA2455 ||
       pkey_id == EVP_PKEY_SNOVA2965 ||
-      pkey_id == EVP_PKEY_SPHINCSSHA2128FSIMPLE ||
-      pkey_id == EVP_PKEY_SPHINCSSHA2128SSIMPLE ||
-      pkey_id == EVP_PKEY_SPHINCSSHA2192FSIMPLE ||
-      pkey_id == EVP_PKEY_SPHINCSSHA2192SSIMPLE ||
-      pkey_id == EVP_PKEY_SPHINCSSHA2256FSIMPLE ||
-      pkey_id == EVP_PKEY_SPHINCSSHA2256SSIMPLE ||
-      pkey_id == EVP_PKEY_SPHINCSSHAKE128FSIMPLE ||
-      pkey_id == EVP_PKEY_SPHINCSSHAKE128SSIMPLE ||
-      pkey_id == EVP_PKEY_SPHINCSSHAKE192FSIMPLE ||
-      pkey_id == EVP_PKEY_SPHINCSSHAKE192SSIMPLE ||
-      pkey_id == EVP_PKEY_SPHINCSSHAKE256FSIMPLE ||
-      pkey_id == EVP_PKEY_SPHINCSSHAKE256SSIMPLE ||
       pkey_id == EVP_PKEY_SLHDSASHA2128S ||
       pkey_id == EVP_PKEY_SLHDSASHA2128F ||
       pkey_id == EVP_PKEY_SLHDSASHA2192S ||

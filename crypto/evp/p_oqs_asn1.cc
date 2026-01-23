@@ -389,54 +389,6 @@ const EVP_PKEY_ALG *EVP_pkey_snova2965(void) {
   static const EVP_PKEY_ALG kAlg = { &snova2965_asn1_meth };
   return &kAlg;
 }
-const EVP_PKEY_ALG *EVP_pkey_sphincssha2128fsimple(void) {
-  static const EVP_PKEY_ALG kAlg = { &sphincssha2128fsimple_asn1_meth };
-  return &kAlg;
-}
-const EVP_PKEY_ALG *EVP_pkey_sphincssha2128ssimple(void) {
-  static const EVP_PKEY_ALG kAlg = { &sphincssha2128ssimple_asn1_meth };
-  return &kAlg;
-}
-const EVP_PKEY_ALG *EVP_pkey_sphincssha2192fsimple(void) {
-  static const EVP_PKEY_ALG kAlg = { &sphincssha2192fsimple_asn1_meth };
-  return &kAlg;
-}
-const EVP_PKEY_ALG *EVP_pkey_sphincssha2192ssimple(void) {
-  static const EVP_PKEY_ALG kAlg = { &sphincssha2192ssimple_asn1_meth };
-  return &kAlg;
-}
-const EVP_PKEY_ALG *EVP_pkey_sphincssha2256fsimple(void) {
-  static const EVP_PKEY_ALG kAlg = { &sphincssha2256fsimple_asn1_meth };
-  return &kAlg;
-}
-const EVP_PKEY_ALG *EVP_pkey_sphincssha2256ssimple(void) {
-  static const EVP_PKEY_ALG kAlg = { &sphincssha2256ssimple_asn1_meth };
-  return &kAlg;
-}
-const EVP_PKEY_ALG *EVP_pkey_sphincsshake128fsimple(void) {
-  static const EVP_PKEY_ALG kAlg = { &sphincsshake128fsimple_asn1_meth };
-  return &kAlg;
-}
-const EVP_PKEY_ALG *EVP_pkey_sphincsshake128ssimple(void) {
-  static const EVP_PKEY_ALG kAlg = { &sphincsshake128ssimple_asn1_meth };
-  return &kAlg;
-}
-const EVP_PKEY_ALG *EVP_pkey_sphincsshake192fsimple(void) {
-  static const EVP_PKEY_ALG kAlg = { &sphincsshake192fsimple_asn1_meth };
-  return &kAlg;
-}
-const EVP_PKEY_ALG *EVP_pkey_sphincsshake192ssimple(void) {
-  static const EVP_PKEY_ALG kAlg = { &sphincsshake192ssimple_asn1_meth };
-  return &kAlg;
-}
-const EVP_PKEY_ALG *EVP_pkey_sphincsshake256fsimple(void) {
-  static const EVP_PKEY_ALG kAlg = { &sphincsshake256fsimple_asn1_meth };
-  return &kAlg;
-}
-const EVP_PKEY_ALG *EVP_pkey_sphincsshake256ssimple(void) {
-  static const EVP_PKEY_ALG kAlg = { &sphincsshake256ssimple_asn1_meth };
-  return &kAlg;
-}
 const EVP_PKEY_ALG *EVP_pkey_slhdsasha2128s(void) {
   static const EVP_PKEY_ALG kAlg = { &slhdsasha2128s_asn1_meth };
   return &kAlg;
@@ -710,42 +662,6 @@ DEFINE_OQS_PKEY_ASN1_METHOD(snova2455, EVP_PKEY_SNOVA2455, OID(0x2B, 0xCE, 0x0F,
 
 DEFINE_OQS_ASN1_METHODS(snova2965, OQS_SIG_alg_snova_SNOVA_29_6_5, EVP_PKEY_SNOVA2965)
 DEFINE_OQS_PKEY_ASN1_METHOD(snova2965, EVP_PKEY_SNOVA2965, OID(0x2B, 0xCE, 0x0F, 0x0A, 0x0C, 0x01))
-
-DEFINE_OQS_ASN1_METHODS(sphincssha2128fsimple, OQS_SIG_alg_sphincs_sha2_128f_simple, EVP_PKEY_SPHINCSSHA2128FSIMPLE)
-DEFINE_OQS_PKEY_ASN1_METHOD(sphincssha2128fsimple, EVP_PKEY_SPHINCSSHA2128FSIMPLE, OID(0x2B, 0xCE, 0x0F, 0x06, 0x04, 0x0D))
-
-DEFINE_OQS_ASN1_METHODS(sphincssha2128ssimple, OQS_SIG_alg_sphincs_sha2_128s_simple, EVP_PKEY_SPHINCSSHA2128SSIMPLE)
-DEFINE_OQS_PKEY_ASN1_METHOD(sphincssha2128ssimple, EVP_PKEY_SPHINCSSHA2128SSIMPLE, OID(0x2B, 0xCE, 0x0F, 0x06, 0x04, 0x10))
-
-DEFINE_OQS_ASN1_METHODS(sphincssha2192fsimple, OQS_SIG_alg_sphincs_sha2_192f_simple, EVP_PKEY_SPHINCSSHA2192FSIMPLE)
-DEFINE_OQS_PKEY_ASN1_METHOD(sphincssha2192fsimple, EVP_PKEY_SPHINCSSHA2192FSIMPLE, OID(0x2B, 0xCE, 0x0F, 0x06, 0x05, 0x0A))
-
-DEFINE_OQS_ASN1_METHODS(sphincssha2192ssimple, OQS_SIG_alg_sphincs_sha2_192s_simple, EVP_PKEY_SPHINCSSHA2192SSIMPLE)
-DEFINE_OQS_PKEY_ASN1_METHOD(sphincssha2192ssimple, EVP_PKEY_SPHINCSSHA2192SSIMPLE, OID(0x2B, 0xCE, 0x0F, 0x06, 0x05, 0x0C))
-
-DEFINE_OQS_ASN1_METHODS(sphincssha2256fsimple, OQS_SIG_alg_sphincs_sha2_256f_simple, EVP_PKEY_SPHINCSSHA2256FSIMPLE)
-DEFINE_OQS_PKEY_ASN1_METHOD(sphincssha2256fsimple, EVP_PKEY_SPHINCSSHA2256FSIMPLE, OID(0x2B, 0xCE, 0x0F, 0x06, 0x06, 0x0A))
-
-DEFINE_OQS_ASN1_METHODS(sphincssha2256ssimple, OQS_SIG_alg_sphincs_sha2_256s_simple, EVP_PKEY_SPHINCSSHA2256SSIMPLE)
-DEFINE_OQS_PKEY_ASN1_METHOD(sphincssha2256ssimple, EVP_PKEY_SPHINCSSHA2256SSIMPLE, OID(0x2B, 0xCE, 0x0F, 0x06, 0x06, 0x0C))
-
-DEFINE_OQS_ASN1_METHODS(sphincsshake128fsimple, OQS_SIG_alg_sphincs_shake_128f_simple, EVP_PKEY_SPHINCSSHAKE128FSIMPLE)
-DEFINE_OQS_PKEY_ASN1_METHOD(sphincsshake128fsimple, EVP_PKEY_SPHINCSSHAKE128FSIMPLE, OID(0x2B, 0xCE, 0x0F, 0x06, 0x07, 0x0D))
-
-DEFINE_OQS_ASN1_METHODS(sphincsshake128ssimple, OQS_SIG_alg_sphincs_shake_128s_simple, EVP_PKEY_SPHINCSSHAKE128SSIMPLE)
-DEFINE_OQS_PKEY_ASN1_METHOD(sphincsshake128ssimple, EVP_PKEY_SPHINCSSHAKE128SSIMPLE, OID(0x2B, 0xCE, 0x0F, 0x06, 0x07, 0x10))
-
-DEFINE_OQS_ASN1_METHODS(sphincsshake192fsimple, OQS_SIG_alg_sphincs_shake_192f_simple, EVP_PKEY_SPHINCSSHAKE192FSIMPLE)
-DEFINE_OQS_PKEY_ASN1_METHOD(sphincsshake192fsimple, EVP_PKEY_SPHINCSSHAKE192FSIMPLE, OID(0x2B, 0xCE, 0x0F, 0x06, 0x08, 0x0A))
-
-DEFINE_OQS_ASN1_METHODS(sphincsshake192ssimple, OQS_SIG_alg_sphincs_shake_192s_simple, EVP_PKEY_SPHINCSSHAKE192SSIMPLE)
-DEFINE_OQS_PKEY_ASN1_METHOD(sphincsshake192ssimple, EVP_PKEY_SPHINCSSHAKE192SSIMPLE, OID(0x2B, 0xCE, 0x0F, 0x06, 0x08, 0x0C))
-
-DEFINE_OQS_ASN1_METHODS(sphincsshake256fsimple, OQS_SIG_alg_sphincs_shake_256f_simple, EVP_PKEY_SPHINCSSHAKE256FSIMPLE)
-DEFINE_OQS_PKEY_ASN1_METHOD(sphincsshake256fsimple, EVP_PKEY_SPHINCSSHAKE256FSIMPLE, OID(0x2B, 0xCE, 0x0F, 0x06, 0x09, 0x0A))
-
-DEFINE_OQS_ASN1_METHODS(sphincsshake256ssimple, OQS_SIG_alg_sphincs_shake_256s_simple, EVP_PKEY_SPHINCSSHAKE256SSIMPLE)
-DEFINE_OQS_PKEY_ASN1_METHOD(sphincsshake256ssimple, EVP_PKEY_SPHINCSSHAKE256SSIMPLE, OID(0x2B, 0xCE, 0x0F, 0x06, 0x09, 0x0C))
 
 DEFINE_OQS_ASN1_METHODS(slhdsasha2128s, OQS_SIG_alg_slh_dsa_pure_sha2_128s, EVP_PKEY_SLHDSASHA2128S)
 DEFINE_OQS_PKEY_ASN1_METHOD(slhdsasha2128s, EVP_PKEY_SLHDSASHA2128S, OID(0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x14))

@@ -166,18 +166,6 @@ const uint8_t kOidSnova2454esk[] = {0x2b, 0xce, 0x0f, 0x0a, 0x03, 0x01};
 const uint8_t kOidSnova37172[] = {0x2b, 0xce, 0x0f, 0x0a, 0x05, 0x01};
 const uint8_t kOidSnova2455[] = {0x2b, 0xce, 0x0f, 0x0a, 0x0a, 0x01};
 const uint8_t kOidSnova2965[] = {0x2b, 0xce, 0x0f, 0x0a, 0x0c, 0x01};
-const uint8_t kOidSphincssha2128fsimple[] = {0x2b, 0xce, 0x0f, 0x06, 0x04, 0x0d};
-const uint8_t kOidSphincssha2128ssimple[] = {0x2b, 0xce, 0x0f, 0x06, 0x04, 0x10};
-const uint8_t kOidSphincssha2192fsimple[] = {0x2b, 0xce, 0x0f, 0x06, 0x05, 0x0a};
-const uint8_t kOidSphincssha2192ssimple[] = {0x2b, 0xce, 0x0f, 0x06, 0x05, 0x0c};
-const uint8_t kOidSphincssha2256fsimple[] = {0x2b, 0xce, 0x0f, 0x06, 0x06, 0x0a};
-const uint8_t kOidSphincssha2256ssimple[] = {0x2b, 0xce, 0x0f, 0x06, 0x06, 0x0c};
-const uint8_t kOidSphincsshake128fsimple[] = {0x2b, 0xce, 0x0f, 0x06, 0x07, 0x0d};
-const uint8_t kOidSphincsshake128ssimple[] = {0x2b, 0xce, 0x0f, 0x06, 0x07, 0x10};
-const uint8_t kOidSphincsshake192fsimple[] = {0x2b, 0xce, 0x0f, 0x06, 0x08, 0x0a};
-const uint8_t kOidSphincsshake192ssimple[] = {0x2b, 0xce, 0x0f, 0x06, 0x08, 0x0c};
-const uint8_t kOidSphincsshake256fsimple[] = {0x2b, 0xce, 0x0f, 0x06, 0x09, 0x0a};
-const uint8_t kOidSphincsshake256ssimple[] = {0x2b, 0xce, 0x0f, 0x06, 0x09, 0x0c};
 const uint8_t kOidSlhdsasha2128s[] = {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x14};
 const uint8_t kOidSlhdsasha2128f[] = {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x15};
 const uint8_t kOidSlhdsasha2192s[] = {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x16};
@@ -515,42 +503,6 @@ std::optional<SignatureAlgorithm> ParseSignatureAlgorithm(
   if (oid == der::Input(kOidSnova2965)) {
     return SignatureAlgorithm::kSnova2965;
   }
-  if (oid == der::Input(kOidSphincssha2128fsimple)) {
-    return SignatureAlgorithm::kSphincssha2128fsimple;
-  }
-  if (oid == der::Input(kOidSphincssha2128ssimple)) {
-    return SignatureAlgorithm::kSphincssha2128ssimple;
-  }
-  if (oid == der::Input(kOidSphincssha2192fsimple)) {
-    return SignatureAlgorithm::kSphincssha2192fsimple;
-  }
-  if (oid == der::Input(kOidSphincssha2192ssimple)) {
-    return SignatureAlgorithm::kSphincssha2192ssimple;
-  }
-  if (oid == der::Input(kOidSphincssha2256fsimple)) {
-    return SignatureAlgorithm::kSphincssha2256fsimple;
-  }
-  if (oid == der::Input(kOidSphincssha2256ssimple)) {
-    return SignatureAlgorithm::kSphincssha2256ssimple;
-  }
-  if (oid == der::Input(kOidSphincsshake128fsimple)) {
-    return SignatureAlgorithm::kSphincsshake128fsimple;
-  }
-  if (oid == der::Input(kOidSphincsshake128ssimple)) {
-    return SignatureAlgorithm::kSphincsshake128ssimple;
-  }
-  if (oid == der::Input(kOidSphincsshake192fsimple)) {
-    return SignatureAlgorithm::kSphincsshake192fsimple;
-  }
-  if (oid == der::Input(kOidSphincsshake192ssimple)) {
-    return SignatureAlgorithm::kSphincsshake192ssimple;
-  }
-  if (oid == der::Input(kOidSphincsshake256fsimple)) {
-    return SignatureAlgorithm::kSphincsshake256fsimple;
-  }
-  if (oid == der::Input(kOidSphincsshake256ssimple)) {
-    return SignatureAlgorithm::kSphincsshake256ssimple;
-  }
   if (oid == der::Input(kOidSlhdsasha2128s)) {
     return SignatureAlgorithm::kSlhdsasha2128s;
   }
@@ -640,10 +592,6 @@ std::optional<DigestAlgorithm> GetTlsServerEndpointDigestAlgorithm(
     case SignatureAlgorithm::kSnova2454:
     case SignatureAlgorithm::kSnova2454esk:
     case SignatureAlgorithm::kSnova37172:
-    case SignatureAlgorithm::kSphincssha2128fsimple:
-    case SignatureAlgorithm::kSphincssha2128ssimple:
-    case SignatureAlgorithm::kSphincsshake128fsimple:
-    case SignatureAlgorithm::kSphincsshake128ssimple:
     case SignatureAlgorithm::kSlhdsasha2128s:
     case SignatureAlgorithm::kSlhdsasha2128f:
     case SignatureAlgorithm::kSlhdsashake128s:
@@ -654,10 +602,6 @@ std::optional<DigestAlgorithm> GetTlsServerEndpointDigestAlgorithm(
     case SignatureAlgorithm::kMldsa65:
     case SignatureAlgorithm::kP384_mldsa65:
     case SignatureAlgorithm::kSnova2455:
-    case SignatureAlgorithm::kSphincssha2192fsimple:
-    case SignatureAlgorithm::kSphincssha2192ssimple:
-    case SignatureAlgorithm::kSphincsshake192fsimple:
-    case SignatureAlgorithm::kSphincsshake192ssimple:
     case SignatureAlgorithm::kSlhdsasha2192s:
     case SignatureAlgorithm::kSlhdsasha2192f:
     case SignatureAlgorithm::kSlhdsashake192s:
@@ -670,10 +614,6 @@ std::optional<DigestAlgorithm> GetTlsServerEndpointDigestAlgorithm(
     case SignatureAlgorithm::kMldsa87:
     case SignatureAlgorithm::kP521_mldsa87:
     case SignatureAlgorithm::kSnova2965:
-    case SignatureAlgorithm::kSphincssha2256fsimple:
-    case SignatureAlgorithm::kSphincssha2256ssimple:
-    case SignatureAlgorithm::kSphincsshake256fsimple:
-    case SignatureAlgorithm::kSphincsshake256ssimple:
     case SignatureAlgorithm::kSlhdsasha2256s:
     case SignatureAlgorithm::kSlhdsasha2256f:
     case SignatureAlgorithm::kSlhdsashake256s:

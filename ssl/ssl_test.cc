@@ -6485,30 +6485,6 @@ TEST(SSLTest, SignatureAlgorithmProperties) {
             SSL_get_signature_algorithm_key_type(SSL_SIGN_SNOVA2455));
   EXPECT_EQ(EVP_PKEY_SNOVA2965,
             SSL_get_signature_algorithm_key_type(SSL_SIGN_SNOVA2965));
-  EXPECT_EQ(EVP_PKEY_SPHINCSSHA2128FSIMPLE,
-            SSL_get_signature_algorithm_key_type(SSL_SIGN_SPHINCSSHA2128FSIMPLE));
-  EXPECT_EQ(EVP_PKEY_SPHINCSSHA2128SSIMPLE,
-            SSL_get_signature_algorithm_key_type(SSL_SIGN_SPHINCSSHA2128SSIMPLE));
-  EXPECT_EQ(EVP_PKEY_SPHINCSSHA2192FSIMPLE,
-            SSL_get_signature_algorithm_key_type(SSL_SIGN_SPHINCSSHA2192FSIMPLE));
-  EXPECT_EQ(EVP_PKEY_SPHINCSSHA2192SSIMPLE,
-            SSL_get_signature_algorithm_key_type(SSL_SIGN_SPHINCSSHA2192SSIMPLE));
-  EXPECT_EQ(EVP_PKEY_SPHINCSSHA2256FSIMPLE,
-            SSL_get_signature_algorithm_key_type(SSL_SIGN_SPHINCSSHA2256FSIMPLE));
-  EXPECT_EQ(EVP_PKEY_SPHINCSSHA2256SSIMPLE,
-            SSL_get_signature_algorithm_key_type(SSL_SIGN_SPHINCSSHA2256SSIMPLE));
-  EXPECT_EQ(EVP_PKEY_SPHINCSSHAKE128FSIMPLE,
-            SSL_get_signature_algorithm_key_type(SSL_SIGN_SPHINCSSHAKE128FSIMPLE));
-  EXPECT_EQ(EVP_PKEY_SPHINCSSHAKE128SSIMPLE,
-            SSL_get_signature_algorithm_key_type(SSL_SIGN_SPHINCSSHAKE128SSIMPLE));
-  EXPECT_EQ(EVP_PKEY_SPHINCSSHAKE192FSIMPLE,
-            SSL_get_signature_algorithm_key_type(SSL_SIGN_SPHINCSSHAKE192FSIMPLE));
-  EXPECT_EQ(EVP_PKEY_SPHINCSSHAKE192SSIMPLE,
-            SSL_get_signature_algorithm_key_type(SSL_SIGN_SPHINCSSHAKE192SSIMPLE));
-  EXPECT_EQ(EVP_PKEY_SPHINCSSHAKE256FSIMPLE,
-            SSL_get_signature_algorithm_key_type(SSL_SIGN_SPHINCSSHAKE256FSIMPLE));
-  EXPECT_EQ(EVP_PKEY_SPHINCSSHAKE256SSIMPLE,
-            SSL_get_signature_algorithm_key_type(SSL_SIGN_SPHINCSSHAKE256SSIMPLE));
   EXPECT_EQ(EVP_PKEY_SLHDSASHA2128S,
             SSL_get_signature_algorithm_key_type(SSL_SIGN_SLHDSASHA2128S));
   EXPECT_EQ(EVP_PKEY_SLHDSASHA2128F,
@@ -6882,18 +6858,6 @@ TEST(SSLTest, SigAlgs) {
       {{NID_sha256, EVP_PKEY_SNOVA37172}, true, {SSL_SIGN_SNOVA37172}},
       {{NID_sha384, EVP_PKEY_SNOVA2455}, true, {SSL_SIGN_SNOVA2455}},
       {{NID_sha512, EVP_PKEY_SNOVA2965}, true, {SSL_SIGN_SNOVA2965}},
-      {{NID_sha256, EVP_PKEY_SPHINCSSHA2128FSIMPLE}, true, {SSL_SIGN_SPHINCSSHA2128FSIMPLE}},
-      {{NID_sha256, EVP_PKEY_SPHINCSSHA2128SSIMPLE}, true, {SSL_SIGN_SPHINCSSHA2128SSIMPLE}},
-      {{NID_sha384, EVP_PKEY_SPHINCSSHA2192FSIMPLE}, true, {SSL_SIGN_SPHINCSSHA2192FSIMPLE}},
-      {{NID_sha384, EVP_PKEY_SPHINCSSHA2192SSIMPLE}, true, {SSL_SIGN_SPHINCSSHA2192SSIMPLE}},
-      {{NID_sha512, EVP_PKEY_SPHINCSSHA2256FSIMPLE}, true, {SSL_SIGN_SPHINCSSHA2256FSIMPLE}},
-      {{NID_sha512, EVP_PKEY_SPHINCSSHA2256SSIMPLE}, true, {SSL_SIGN_SPHINCSSHA2256SSIMPLE}},
-      {{NID_sha256, EVP_PKEY_SPHINCSSHAKE128FSIMPLE}, true, {SSL_SIGN_SPHINCSSHAKE128FSIMPLE}},
-      {{NID_sha256, EVP_PKEY_SPHINCSSHAKE128SSIMPLE}, true, {SSL_SIGN_SPHINCSSHAKE128SSIMPLE}},
-      {{NID_sha384, EVP_PKEY_SPHINCSSHAKE192FSIMPLE}, true, {SSL_SIGN_SPHINCSSHAKE192FSIMPLE}},
-      {{NID_sha384, EVP_PKEY_SPHINCSSHAKE192SSIMPLE}, true, {SSL_SIGN_SPHINCSSHAKE192SSIMPLE}},
-      {{NID_sha512, EVP_PKEY_SPHINCSSHAKE256FSIMPLE}, true, {SSL_SIGN_SPHINCSSHAKE256FSIMPLE}},
-      {{NID_sha512, EVP_PKEY_SPHINCSSHAKE256SSIMPLE}, true, {SSL_SIGN_SPHINCSSHAKE256SSIMPLE}},
       {{NID_sha256, EVP_PKEY_SLHDSASHA2128S}, true, {SSL_SIGN_SLHDSASHA2128S}},
       {{NID_sha256, EVP_PKEY_SLHDSASHA2128F}, true, {SSL_SIGN_SLHDSASHA2128F}},
       {{NID_sha384, EVP_PKEY_SLHDSASHA2192S}, true, {SSL_SIGN_SLHDSASHA2192S}},
@@ -6987,18 +6951,6 @@ TEST(SSLTest, SigAlgsList) {
       {"snova37172", true, {SSL_SIGN_SNOVA37172}},
       {"snova2455", true, {SSL_SIGN_SNOVA2455}},
       {"snova2965", true, {SSL_SIGN_SNOVA2965}},
-      {"sphincssha2128fsimple", true, {SSL_SIGN_SPHINCSSHA2128FSIMPLE}},
-      {"sphincssha2128ssimple", true, {SSL_SIGN_SPHINCSSHA2128SSIMPLE}},
-      {"sphincssha2192fsimple", true, {SSL_SIGN_SPHINCSSHA2192FSIMPLE}},
-      {"sphincssha2192ssimple", true, {SSL_SIGN_SPHINCSSHA2192SSIMPLE}},
-      {"sphincssha2256fsimple", true, {SSL_SIGN_SPHINCSSHA2256FSIMPLE}},
-      {"sphincssha2256ssimple", true, {SSL_SIGN_SPHINCSSHA2256SSIMPLE}},
-      {"sphincsshake128fsimple", true, {SSL_SIGN_SPHINCSSHAKE128FSIMPLE}},
-      {"sphincsshake128ssimple", true, {SSL_SIGN_SPHINCSSHAKE128SSIMPLE}},
-      {"sphincsshake192fsimple", true, {SSL_SIGN_SPHINCSSHAKE192FSIMPLE}},
-      {"sphincsshake192ssimple", true, {SSL_SIGN_SPHINCSSHAKE192SSIMPLE}},
-      {"sphincsshake256fsimple", true, {SSL_SIGN_SPHINCSSHAKE256FSIMPLE}},
-      {"sphincsshake256ssimple", true, {SSL_SIGN_SPHINCSSHAKE256SSIMPLE}},
       {"slhdsasha2128s", true, {SSL_SIGN_SLHDSASHA2128S}},
       {"slhdsasha2128f", true, {SSL_SIGN_SLHDSASHA2128F}},
       {"slhdsasha2192s", true, {SSL_SIGN_SLHDSASHA2192S}},
@@ -9482,18 +9434,6 @@ INSTANTIATE_TEST_SUITE_P(WithSignatureNIDs, OQSHandshakeTest,
                             NID_snova37172,
                             NID_snova2455,
                             NID_snova2965,
-                            NID_sphincssha2128fsimple,
-                            NID_sphincssha2128ssimple,
-                            NID_sphincssha2192fsimple,
-                            NID_sphincssha2192ssimple,
-                            NID_sphincssha2256fsimple,
-                            NID_sphincssha2256ssimple,
-                            NID_sphincsshake128fsimple,
-                            NID_sphincsshake128ssimple,
-                            NID_sphincsshake192fsimple,
-                            NID_sphincsshake192ssimple,
-                            NID_sphincsshake256fsimple,
-                            NID_sphincsshake256ssimple,
                             NID_slhdsasha2128s,
                             NID_slhdsasha2128f,
                             NID_slhdsasha2192s,

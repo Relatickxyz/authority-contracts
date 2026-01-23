@@ -111,18 +111,6 @@ bool SimplePathBuilderDelegate::IsSignatureAlgorithmAcceptable(
     case SignatureAlgorithm::kSnova37172:
     case SignatureAlgorithm::kSnova2455:
     case SignatureAlgorithm::kSnova2965:
-    case SignatureAlgorithm::kSphincssha2128fsimple:
-    case SignatureAlgorithm::kSphincssha2128ssimple:
-    case SignatureAlgorithm::kSphincssha2192fsimple:
-    case SignatureAlgorithm::kSphincssha2192ssimple:
-    case SignatureAlgorithm::kSphincssha2256fsimple:
-    case SignatureAlgorithm::kSphincssha2256ssimple:
-    case SignatureAlgorithm::kSphincsshake128fsimple:
-    case SignatureAlgorithm::kSphincsshake128ssimple:
-    case SignatureAlgorithm::kSphincsshake192fsimple:
-    case SignatureAlgorithm::kSphincsshake192ssimple:
-    case SignatureAlgorithm::kSphincsshake256fsimple:
-    case SignatureAlgorithm::kSphincsshake256ssimple:
     case SignatureAlgorithm::kSlhdsasha2128s:
     case SignatureAlgorithm::kSlhdsasha2128f:
     case SignatureAlgorithm::kSlhdsasha2192s:

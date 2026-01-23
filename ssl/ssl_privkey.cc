@@ -59,18 +59,6 @@ bool ssl_is_key_type_supported(int key_type) {
          key_type == EVP_PKEY_SNOVA37172 ||
          key_type == EVP_PKEY_SNOVA2455 ||
          key_type == EVP_PKEY_SNOVA2965 ||
-         key_type == EVP_PKEY_SPHINCSSHA2128FSIMPLE ||
-         key_type == EVP_PKEY_SPHINCSSHA2128SSIMPLE ||
-         key_type == EVP_PKEY_SPHINCSSHA2192FSIMPLE ||
-         key_type == EVP_PKEY_SPHINCSSHA2192SSIMPLE ||
-         key_type == EVP_PKEY_SPHINCSSHA2256FSIMPLE ||
-         key_type == EVP_PKEY_SPHINCSSHA2256SSIMPLE ||
-         key_type == EVP_PKEY_SPHINCSSHAKE128FSIMPLE ||
-         key_type == EVP_PKEY_SPHINCSSHAKE128SSIMPLE ||
-         key_type == EVP_PKEY_SPHINCSSHAKE192FSIMPLE ||
-         key_type == EVP_PKEY_SPHINCSSHAKE192SSIMPLE ||
-         key_type == EVP_PKEY_SPHINCSSHAKE256FSIMPLE ||
-         key_type == EVP_PKEY_SPHINCSSHAKE256SSIMPLE ||
          key_type == EVP_PKEY_SLHDSASHA2128S ||
          key_type == EVP_PKEY_SLHDSASHA2128F ||
          key_type == EVP_PKEY_SLHDSASHA2192S ||
@@ -171,18 +159,6 @@ static const SSL_SIGNATURE_ALGORITHM kSignatureAlgorithms[] = {
     {SSL_SIGN_SNOVA37172, EVP_PKEY_SNOVA37172, NID_undef, &EVP_sha256, false, true, true, false},
     {SSL_SIGN_SNOVA2455, EVP_PKEY_SNOVA2455, NID_undef, &EVP_sha384, false, true, true, false},
     {SSL_SIGN_SNOVA2965, EVP_PKEY_SNOVA2965, NID_undef, &EVP_sha512, false, true, true, false},
-    {SSL_SIGN_SPHINCSSHA2128FSIMPLE, EVP_PKEY_SPHINCSSHA2128FSIMPLE, NID_undef, &EVP_sha256, false, true, true, false},
-    {SSL_SIGN_SPHINCSSHA2128SSIMPLE, EVP_PKEY_SPHINCSSHA2128SSIMPLE, NID_undef, &EVP_sha256, false, true, true, false},
-    {SSL_SIGN_SPHINCSSHA2192FSIMPLE, EVP_PKEY_SPHINCSSHA2192FSIMPLE, NID_undef, &EVP_sha384, false, true, true, false},
-    {SSL_SIGN_SPHINCSSHA2192SSIMPLE, EVP_PKEY_SPHINCSSHA2192SSIMPLE, NID_undef, &EVP_sha384, false, true, true, false},
-    {SSL_SIGN_SPHINCSSHA2256FSIMPLE, EVP_PKEY_SPHINCSSHA2256FSIMPLE, NID_undef, &EVP_sha512, false, true, true, false},
-    {SSL_SIGN_SPHINCSSHA2256SSIMPLE, EVP_PKEY_SPHINCSSHA2256SSIMPLE, NID_undef, &EVP_sha512, false, true, true, false},
-    {SSL_SIGN_SPHINCSSHAKE128FSIMPLE, EVP_PKEY_SPHINCSSHAKE128FSIMPLE, NID_undef, &EVP_sha256, false, true, true, false},
-    {SSL_SIGN_SPHINCSSHAKE128SSIMPLE, EVP_PKEY_SPHINCSSHAKE128SSIMPLE, NID_undef, &EVP_sha256, false, true, true, false},
-    {SSL_SIGN_SPHINCSSHAKE192FSIMPLE, EVP_PKEY_SPHINCSSHAKE192FSIMPLE, NID_undef, &EVP_sha384, false, true, true, false},
-    {SSL_SIGN_SPHINCSSHAKE192SSIMPLE, EVP_PKEY_SPHINCSSHAKE192SSIMPLE, NID_undef, &EVP_sha384, false, true, true, false},
-    {SSL_SIGN_SPHINCSSHAKE256FSIMPLE, EVP_PKEY_SPHINCSSHAKE256FSIMPLE, NID_undef, &EVP_sha512, false, true, true, false},
-    {SSL_SIGN_SPHINCSSHAKE256SSIMPLE, EVP_PKEY_SPHINCSSHAKE256SSIMPLE, NID_undef, &EVP_sha512, false, true, true, false},
     {SSL_SIGN_SLHDSASHA2128S, EVP_PKEY_SLHDSASHA2128S, NID_undef, &EVP_sha256, false, true, true, false},
     {SSL_SIGN_SLHDSASHA2128F, EVP_PKEY_SLHDSASHA2128F, NID_undef, &EVP_sha256, false, true, true, false},
     {SSL_SIGN_SLHDSASHA2192S, EVP_PKEY_SLHDSASHA2192S, NID_undef, &EVP_sha384, false, true, true, false},
@@ -237,18 +213,6 @@ bssl::UniquePtr<EVP_PKEY> ssl_parse_peer_subject_public_key_info(
       EVP_pkey_snova37172(),
       EVP_pkey_snova2455(),
       EVP_pkey_snova2965(),
-      EVP_pkey_sphincssha2128fsimple(),
-      EVP_pkey_sphincssha2128ssimple(),
-      EVP_pkey_sphincssha2192fsimple(),
-      EVP_pkey_sphincssha2192ssimple(),
-      EVP_pkey_sphincssha2256fsimple(),
-      EVP_pkey_sphincssha2256ssimple(),
-      EVP_pkey_sphincsshake128fsimple(),
-      EVP_pkey_sphincsshake128ssimple(),
-      EVP_pkey_sphincsshake192fsimple(),
-      EVP_pkey_sphincsshake192ssimple(),
-      EVP_pkey_sphincsshake256fsimple(),
-      EVP_pkey_sphincsshake256ssimple(),
       EVP_pkey_slhdsasha2128s(),
       EVP_pkey_slhdsasha2128f(),
       EVP_pkey_slhdsasha2192s(),
@@ -653,18 +617,6 @@ static const SignatureAlgorithmName kSignatureAlgorithmNames[] = {
     {SSL_SIGN_SNOVA37172, "snova37172"},
     {SSL_SIGN_SNOVA2455, "snova2455"},
     {SSL_SIGN_SNOVA2965, "snova2965"},
-    {SSL_SIGN_SPHINCSSHA2128FSIMPLE, "sphincssha2128fsimple"},
-    {SSL_SIGN_SPHINCSSHA2128SSIMPLE, "sphincssha2128ssimple"},
-    {SSL_SIGN_SPHINCSSHA2192FSIMPLE, "sphincssha2192fsimple"},
-    {SSL_SIGN_SPHINCSSHA2192SSIMPLE, "sphincssha2192ssimple"},
-    {SSL_SIGN_SPHINCSSHA2256FSIMPLE, "sphincssha2256fsimple"},
-    {SSL_SIGN_SPHINCSSHA2256SSIMPLE, "sphincssha2256ssimple"},
-    {SSL_SIGN_SPHINCSSHAKE128FSIMPLE, "sphincsshake128fsimple"},
-    {SSL_SIGN_SPHINCSSHAKE128SSIMPLE, "sphincsshake128ssimple"},
-    {SSL_SIGN_SPHINCSSHAKE192FSIMPLE, "sphincsshake192fsimple"},
-    {SSL_SIGN_SPHINCSSHAKE192SSIMPLE, "sphincsshake192ssimple"},
-    {SSL_SIGN_SPHINCSSHAKE256FSIMPLE, "sphincsshake256fsimple"},
-    {SSL_SIGN_SPHINCSSHAKE256SSIMPLE, "sphincsshake256ssimple"},
     {SSL_SIGN_SLHDSASHA2128S, "slhdsasha2128s"},
     {SSL_SIGN_SLHDSASHA2128F, "slhdsasha2128f"},
     {SSL_SIGN_SLHDSASHA2192S, "slhdsasha2192s"},
@@ -865,18 +817,6 @@ static constexpr struct {
     {EVP_PKEY_SNOVA37172, NID_sha256, SSL_SIGN_SNOVA37172},
     {EVP_PKEY_SNOVA2455, NID_sha384, SSL_SIGN_SNOVA2455},
     {EVP_PKEY_SNOVA2965, NID_sha512, SSL_SIGN_SNOVA2965},
-    {EVP_PKEY_SPHINCSSHA2128FSIMPLE, NID_sha256, SSL_SIGN_SPHINCSSHA2128FSIMPLE},
-    {EVP_PKEY_SPHINCSSHA2128SSIMPLE, NID_sha256, SSL_SIGN_SPHINCSSHA2128SSIMPLE},
-    {EVP_PKEY_SPHINCSSHA2192FSIMPLE, NID_sha384, SSL_SIGN_SPHINCSSHA2192FSIMPLE},
-    {EVP_PKEY_SPHINCSSHA2192SSIMPLE, NID_sha384, SSL_SIGN_SPHINCSSHA2192SSIMPLE},
-    {EVP_PKEY_SPHINCSSHA2256FSIMPLE, NID_sha512, SSL_SIGN_SPHINCSSHA2256FSIMPLE},
-    {EVP_PKEY_SPHINCSSHA2256SSIMPLE, NID_sha512, SSL_SIGN_SPHINCSSHA2256SSIMPLE},
-    {EVP_PKEY_SPHINCSSHAKE128FSIMPLE, NID_sha256, SSL_SIGN_SPHINCSSHAKE128FSIMPLE},
-    {EVP_PKEY_SPHINCSSHAKE128SSIMPLE, NID_sha256, SSL_SIGN_SPHINCSSHAKE128SSIMPLE},
-    {EVP_PKEY_SPHINCSSHAKE192FSIMPLE, NID_sha384, SSL_SIGN_SPHINCSSHAKE192FSIMPLE},
-    {EVP_PKEY_SPHINCSSHAKE192SSIMPLE, NID_sha384, SSL_SIGN_SPHINCSSHAKE192SSIMPLE},
-    {EVP_PKEY_SPHINCSSHAKE256FSIMPLE, NID_sha512, SSL_SIGN_SPHINCSSHAKE256FSIMPLE},
-    {EVP_PKEY_SPHINCSSHAKE256SSIMPLE, NID_sha512, SSL_SIGN_SPHINCSSHAKE256SSIMPLE},
     {EVP_PKEY_SLHDSASHA2128S, NID_sha256, SSL_SIGN_SLHDSASHA2128S},
     {EVP_PKEY_SLHDSASHA2128F, NID_sha256, SSL_SIGN_SLHDSASHA2128F},
     {EVP_PKEY_SLHDSASHA2192S, NID_sha384, SSL_SIGN_SLHDSASHA2192S},

@@ -134,18 +134,6 @@ OPENSSL_EXPORT int EVP_PKEY_bits(const EVP_PKEY *pkey);
 #define EVP_PKEY_SNOVA37172 NID_snova37172
 #define EVP_PKEY_SNOVA2455 NID_snova2455
 #define EVP_PKEY_SNOVA2965 NID_snova2965
-#define EVP_PKEY_SPHINCSSHA2128FSIMPLE NID_sphincssha2128fsimple
-#define EVP_PKEY_SPHINCSSHA2128SSIMPLE NID_sphincssha2128ssimple
-#define EVP_PKEY_SPHINCSSHA2192FSIMPLE NID_sphincssha2192fsimple
-#define EVP_PKEY_SPHINCSSHA2192SSIMPLE NID_sphincssha2192ssimple
-#define EVP_PKEY_SPHINCSSHA2256FSIMPLE NID_sphincssha2256fsimple
-#define EVP_PKEY_SPHINCSSHA2256SSIMPLE NID_sphincssha2256ssimple
-#define EVP_PKEY_SPHINCSSHAKE128FSIMPLE NID_sphincsshake128fsimple
-#define EVP_PKEY_SPHINCSSHAKE128SSIMPLE NID_sphincsshake128ssimple
-#define EVP_PKEY_SPHINCSSHAKE192FSIMPLE NID_sphincsshake192fsimple
-#define EVP_PKEY_SPHINCSSHAKE192SSIMPLE NID_sphincsshake192ssimple
-#define EVP_PKEY_SPHINCSSHAKE256FSIMPLE NID_sphincsshake256fsimple
-#define EVP_PKEY_SPHINCSSHAKE256SSIMPLE NID_sphincsshake256ssimple
 #define EVP_PKEY_SLHDSASHA2128S NID_slhdsasha2128s
 #define EVP_PKEY_SLHDSASHA2128F NID_slhdsasha2128f
 #define EVP_PKEY_SLHDSASHA2192S NID_slhdsasha2192s
@@ -183,18 +171,6 @@ OPENSSL_EXPORT int EVP_PKEY_bits(const EVP_PKEY *pkey);
    (pkey_id == NID_snova37172) || \
    (pkey_id == NID_snova2455) || \
    (pkey_id == NID_snova2965) || \
-   (pkey_id == NID_sphincssha2128fsimple) || \
-   (pkey_id == NID_sphincssha2128ssimple) || \
-   (pkey_id == NID_sphincssha2192fsimple) || \
-   (pkey_id == NID_sphincssha2192ssimple) || \
-   (pkey_id == NID_sphincssha2256fsimple) || \
-   (pkey_id == NID_sphincssha2256ssimple) || \
-   (pkey_id == NID_sphincsshake128fsimple) || \
-   (pkey_id == NID_sphincsshake128ssimple) || \
-   (pkey_id == NID_sphincsshake192fsimple) || \
-   (pkey_id == NID_sphincsshake192ssimple) || \
-   (pkey_id == NID_sphincsshake256fsimple) || \
-   (pkey_id == NID_sphincsshake256ssimple) || \
    (pkey_id == NID_slhdsasha2128s) || \
    (pkey_id == NID_slhdsasha2128f) || \
    (pkey_id == NID_slhdsasha2192s) || \
@@ -271,18 +247,6 @@ OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_snova2454esk(void);
 OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_snova37172(void);
 OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_snova2455(void);
 OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_snova2965(void);
-OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_sphincssha2128fsimple(void);
-OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_sphincssha2128ssimple(void);
-OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_sphincssha2192fsimple(void);
-OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_sphincssha2192ssimple(void);
-OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_sphincssha2256fsimple(void);
-OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_sphincssha2256ssimple(void);
-OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_sphincsshake128fsimple(void);
-OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_sphincsshake128ssimple(void);
-OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_sphincsshake192fsimple(void);
-OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_sphincsshake192ssimple(void);
-OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_sphincsshake256fsimple(void);
-OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_sphincsshake256ssimple(void);
 OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_slhdsasha2128s(void);
 OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_slhdsasha2128f(void);
 OPENSSL_EXPORT const EVP_PKEY_ALG *EVP_pkey_slhdsasha2192s(void);

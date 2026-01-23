@@ -315,18 +315,6 @@ extern const EVP_PKEY_ASN1_METHOD snova2454esk_asn1_meth;
 extern const EVP_PKEY_ASN1_METHOD snova37172_asn1_meth;
 extern const EVP_PKEY_ASN1_METHOD snova2455_asn1_meth;
 extern const EVP_PKEY_ASN1_METHOD snova2965_asn1_meth;
-extern const EVP_PKEY_ASN1_METHOD sphincssha2128fsimple_asn1_meth;
-extern const EVP_PKEY_ASN1_METHOD sphincssha2128ssimple_asn1_meth;
-extern const EVP_PKEY_ASN1_METHOD sphincssha2192fsimple_asn1_meth;
-extern const EVP_PKEY_ASN1_METHOD sphincssha2192ssimple_asn1_meth;
-extern const EVP_PKEY_ASN1_METHOD sphincssha2256fsimple_asn1_meth;
-extern const EVP_PKEY_ASN1_METHOD sphincssha2256ssimple_asn1_meth;
-extern const EVP_PKEY_ASN1_METHOD sphincsshake128fsimple_asn1_meth;
-extern const EVP_PKEY_ASN1_METHOD sphincsshake128ssimple_asn1_meth;
-extern const EVP_PKEY_ASN1_METHOD sphincsshake192fsimple_asn1_meth;
-extern const EVP_PKEY_ASN1_METHOD sphincsshake192ssimple_asn1_meth;
-extern const EVP_PKEY_ASN1_METHOD sphincsshake256fsimple_asn1_meth;
-extern const EVP_PKEY_ASN1_METHOD sphincsshake256ssimple_asn1_meth;
 extern const EVP_PKEY_ASN1_METHOD slhdsasha2128s_asn1_meth;
 extern const EVP_PKEY_ASN1_METHOD slhdsasha2128f_asn1_meth;
 extern const EVP_PKEY_ASN1_METHOD slhdsasha2192s_asn1_meth;
@@ -372,18 +360,6 @@ extern const EVP_PKEY_CTX_METHOD snova2454esk_pkey_meth;
 extern const EVP_PKEY_CTX_METHOD snova37172_pkey_meth;
 extern const EVP_PKEY_CTX_METHOD snova2455_pkey_meth;
 extern const EVP_PKEY_CTX_METHOD snova2965_pkey_meth;
-extern const EVP_PKEY_CTX_METHOD sphincssha2128fsimple_pkey_meth;
-extern const EVP_PKEY_CTX_METHOD sphincssha2128ssimple_pkey_meth;
-extern const EVP_PKEY_CTX_METHOD sphincssha2192fsimple_pkey_meth;
-extern const EVP_PKEY_CTX_METHOD sphincssha2192ssimple_pkey_meth;
-extern const EVP_PKEY_CTX_METHOD sphincssha2256fsimple_pkey_meth;
-extern const EVP_PKEY_CTX_METHOD sphincssha2256ssimple_pkey_meth;
-extern const EVP_PKEY_CTX_METHOD sphincsshake128fsimple_pkey_meth;
-extern const EVP_PKEY_CTX_METHOD sphincsshake128ssimple_pkey_meth;
-extern const EVP_PKEY_CTX_METHOD sphincsshake192fsimple_pkey_meth;
-extern const EVP_PKEY_CTX_METHOD sphincsshake192ssimple_pkey_meth;
-extern const EVP_PKEY_CTX_METHOD sphincsshake256fsimple_pkey_meth;
-extern const EVP_PKEY_CTX_METHOD sphincsshake256ssimple_pkey_meth;
 extern const EVP_PKEY_CTX_METHOD slhdsasha2128s_pkey_meth;
 extern const EVP_PKEY_CTX_METHOD slhdsasha2128f_pkey_meth;
 extern const EVP_PKEY_CTX_METHOD slhdsasha2192s_pkey_meth;
@@ -438,18 +414,6 @@ inline auto GetDefaultEVPAlgorithms() {
       EVP_pkey_snova37172(),
       EVP_pkey_snova2455(),
       EVP_pkey_snova2965(),
-      EVP_pkey_sphincssha2128fsimple(),
-      EVP_pkey_sphincssha2128ssimple(),
-      EVP_pkey_sphincssha2192fsimple(),
-      EVP_pkey_sphincssha2192ssimple(),
-      EVP_pkey_sphincssha2256fsimple(),
-      EVP_pkey_sphincssha2256ssimple(),
-      EVP_pkey_sphincsshake128fsimple(),
-      EVP_pkey_sphincsshake128ssimple(),
-      EVP_pkey_sphincsshake192fsimple(),
-      EVP_pkey_sphincsshake192ssimple(),
-      EVP_pkey_sphincsshake256fsimple(),
-      EVP_pkey_sphincsshake256ssimple(),
       EVP_pkey_slhdsasha2128s(),
       EVP_pkey_slhdsasha2128f(),
       EVP_pkey_slhdsasha2192s(),
