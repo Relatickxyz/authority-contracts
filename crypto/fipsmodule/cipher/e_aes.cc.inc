@@ -32,6 +32,8 @@
 #include "internal.h"
 
 
+using namespace bssl;
+
 #define AES_GCM_NONCE_LENGTH 12
 
 typedef struct {
@@ -84,6 +86,7 @@ static int aes_init_key(EVP_CIPHER_CTX *ctx, const uint8_t *key,
       if (mode == EVP_CIPH_CBC_MODE) {
         dat->stream.cbc = aes_hw_cbc_encrypt;
       }
+#if defined(BSAES)
     } else if (bsaes_capable() && mode == EVP_CIPH_CBC_MODE) {
       assert(vpaes_capable());
       ret = vpaes_set_decrypt_key(key, ctx->key_len * 8, &dat->ks.ks);
@@ -93,6 +96,7 @@ static int aes_init_key(EVP_CIPHER_CTX *ctx, const uint8_t *key,
       // If |dat->stream.cbc| is provided, |dat->block| is never used.
       dat->block = nullptr;
       dat->stream.cbc = bsaes_cbc_encrypt;
+#endif
     } else if (vpaes_capable()) {
       ret = vpaes_set_decrypt_key(key, ctx->key_len * 8, &dat->ks.ks);
       dat->block = vpaes_decrypt;
@@ -263,16 +267,32 @@ static int aes_gcm_ctrl(EVP_CIPHER_CTX *c, int type, int arg, void *ptr) {
       if (arg <= 0) {
         return 0;
       }
+      if (arg == gctx->ivlen) {
+        // Some applications set the IV and then do a no-op length change,
+        // expecting the IV to remain set.
+        return 1;
+      }
 
-      // Allocate memory for IV if needed
-      if (arg > EVP_MAX_IV_LENGTH && arg > gctx->ivlen) {
+      // Clear any existing IV or partial IV that may have previously been set.
+      gctx->iv_set = 0;
+      gctx->iv_gen = 0;
+
+      if (arg <= EVP_MAX_IV_LENGTH) {
+        // IVs less than EVP_MAX_IV_LENGTH are stored in the built-in buffer.
+        if (gctx->iv != c->iv) {
+          OPENSSL_free(gctx->iv);
+          gctx->iv = c->iv;
+        }
+      } else if (arg > gctx->ivlen) {
+        // The existing buffer isn't large enough.
+        uint8_t *new_iv = static_cast<uint8_t *>(OPENSSL_malloc(arg));
+        if (new_iv == nullptr) {
+          return 0;
+        }
         if (gctx->iv != c->iv) {
           OPENSSL_free(gctx->iv);
         }
-        gctx->iv = reinterpret_cast<uint8_t *>(OPENSSL_malloc(arg));
-        if (!gctx->iv) {
-          return 0;
-        }
+        gctx->iv = new_iv;
       }
       gctx->ivlen = arg;
       return 1;
@@ -681,19 +701,19 @@ DEFINE_LOCAL_DATA(EVP_CIPHER, aes_hw_256_ecb) {
   out->cipher_update = aes_hw_ecb_cipher_update;
 }
 
-#define EVP_ECB_CIPHER_FUNCTION(keybits)            \
-  const EVP_CIPHER *EVP_aes_##keybits##_ecb(void) { \
-    if (hwaes_capable()) {                          \
-      return aes_hw_##keybits##_ecb();              \
-    }                                               \
-    return aes_##keybits##_ecb_generic();           \
+#define EVP_ECB_CIPHER_FUNCTION(keybits)        \
+  const EVP_CIPHER *EVP_aes_##keybits##_ecb() { \
+    if (hwaes_capable()) {                      \
+      return aes_hw_##keybits##_ecb();          \
+    }                                           \
+    return aes_##keybits##_ecb_generic();       \
   }
 
 #else
 
-#define EVP_ECB_CIPHER_FUNCTION(keybits)            \
-  const EVP_CIPHER *EVP_aes_##keybits##_ecb(void) { \
-    return aes_##keybits##_ecb_generic();           \
+#define EVP_ECB_CIPHER_FUNCTION(keybits)        \
+  const EVP_CIPHER *EVP_aes_##keybits##_ecb() { \
+    return aes_##keybits##_ecb_generic();       \
   }
 
 #endif  // HWAES_ECB
@@ -758,20 +778,24 @@ static int aead_aes_gcm_init(EVP_AEAD_CTX *ctx, const uint8_t *key,
 static void aead_aes_gcm_cleanup(EVP_AEAD_CTX *ctx) {}
 
 static int aead_aes_gcm_sealv_impl(const struct aead_aes_gcm_ctx *gcm_ctx,
-                                   bssl::Span<const CRYPTO_IOVEC> iovecs,
-                                   uint8_t *out_tag, size_t *out_tag_len,
-                                   size_t max_out_tag_len, const uint8_t *nonce,
-                                   size_t nonce_len,
-                                   bssl::Span<const CRYPTO_IVEC> aadvecs,
+                                   Span<const CRYPTO_IOVEC> iovecs,
+                                   Span<uint8_t> out_tag, size_t *out_tag_len,
+                                   Span<const uint8_t> nonce,
+                                   Span<const CRYPTO_IVEC> aadvecs,
                                    size_t tag_len) {
-  if (nonce_len == 0) {
+  if (out_tag.size() < tag_len) {
+    OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_BUFFER_TOO_SMALL);
+    return 0;
+  }
+
+  if (nonce.size() == 0) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_INVALID_NONCE_SIZE);
     return 0;
   }
 
   const GCM128_KEY *key = &gcm_ctx->key;
   GCM128_CONTEXT gcm;
-  CRYPTO_gcm128_init_ctx(key, &gcm, nonce, nonce_len);
+  CRYPTO_gcm128_init_ctx(key, &gcm, nonce.data(), nonce.size());
 
   for (const CRYPTO_IVEC &aadvec : aadvecs) {
     if (!CRYPTO_gcm128_aad(key, &gcm, aadvec.in, aadvec.len)) {
@@ -785,45 +809,42 @@ static int aead_aes_gcm_sealv_impl(const struct aead_aes_gcm_ctx *gcm_ctx,
     }
   }
 
-  CRYPTO_gcm128_tag(key, &gcm, out_tag, tag_len);
+  CRYPTO_gcm128_tag(key, &gcm, out_tag.data(), tag_len);
   *out_tag_len = tag_len;
 
   return 1;
 }
 
 static int aead_aes_gcm_sealv(const EVP_AEAD_CTX *ctx,
-                              bssl::Span<const CRYPTO_IOVEC> iovecs,
-                              uint8_t *out_tag, size_t *out_tag_len,
-                              size_t max_out_tag_len, const uint8_t *nonce,
-                              size_t nonce_len,
-                              bssl::Span<const CRYPTO_IVEC> aadvecs) {
+                              Span<const CRYPTO_IOVEC> iovecs,
+                              Span<uint8_t> out_tag, size_t *out_tag_len,
+                              Span<const uint8_t> nonce,
+                              Span<const CRYPTO_IVEC> aadvecs) {
   const struct aead_aes_gcm_ctx *gcm_ctx =
       (const struct aead_aes_gcm_ctx *)&ctx->state;
-  return aead_aes_gcm_sealv_impl(gcm_ctx, iovecs, out_tag, out_tag_len,
-                                 max_out_tag_len, nonce, nonce_len, aadvecs,
-                                 ctx->tag_len);
+  return aead_aes_gcm_sealv_impl(gcm_ctx, iovecs, out_tag, out_tag_len, nonce,
+                                 aadvecs, ctx->tag_len);
 }
 
 static int aead_aes_gcm_openv_detached_impl(
-    const struct aead_aes_gcm_ctx *gcm_ctx,
-    bssl::Span<const CRYPTO_IOVEC> iovecs, const uint8_t *nonce,
-    size_t nonce_len, const uint8_t *in_tag, size_t in_tag_len,
-    bssl::Span<const CRYPTO_IVEC> aadvecs, size_t tag_len) {
+    const struct aead_aes_gcm_ctx *gcm_ctx, Span<const CRYPTO_IOVEC> iovecs,
+    Span<const uint8_t> nonce, Span<const uint8_t> in_tag,
+    Span<const CRYPTO_IVEC> aadvecs, size_t tag_len) {
   uint8_t tag[EVP_AEAD_AES_GCM_TAG_LEN];
 
-  if (nonce_len == 0) {
+  if (nonce.size() == 0) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_INVALID_NONCE_SIZE);
     return 0;
   }
 
-  if (in_tag_len != tag_len) {
+  if (in_tag.size() != tag_len) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_BAD_DECRYPT);
     return 0;
   }
 
   const GCM128_KEY *key = &gcm_ctx->key;
   GCM128_CONTEXT gcm;
-  CRYPTO_gcm128_init_ctx(key, &gcm, nonce, nonce_len);
+  CRYPTO_gcm128_init_ctx(key, &gcm, nonce.data(), nonce.size());
 
   for (const CRYPTO_IVEC &aadvec : aadvecs) {
     if (!CRYPTO_gcm128_aad(key, &gcm, aadvec.in, aadvec.len)) {
@@ -838,7 +859,7 @@ static int aead_aes_gcm_openv_detached_impl(
   }
 
   CRYPTO_gcm128_tag(key, &gcm, tag, tag_len);
-  if (CRYPTO_memcmp(tag, in_tag, tag_len) != 0) {
+  if (CRYPTO_memcmp(tag, in_tag.data(), tag_len) != 0) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_BAD_DECRYPT);
     return 0;
   }
@@ -847,13 +868,12 @@ static int aead_aes_gcm_openv_detached_impl(
 }
 
 static int aead_aes_gcm_openv_detached(const EVP_AEAD_CTX *ctx,
-                                       bssl::Span<const CRYPTO_IOVEC> iovecs,
-                                       const uint8_t *nonce, size_t nonce_len,
-                                       const uint8_t *in_tag, size_t in_tag_len,
-                                       bssl::Span<const CRYPTO_IVEC> aadvecs) {
+                                       Span<const CRYPTO_IOVEC> iovecs,
+                                       Span<const uint8_t> nonce,
+                                       Span<const uint8_t> in_tag,
+                                       Span<const CRYPTO_IVEC> aadvecs) {
   struct aead_aes_gcm_ctx *gcm_ctx = (struct aead_aes_gcm_ctx *)&ctx->state;
-  if (!aead_aes_gcm_openv_detached_impl(gcm_ctx, iovecs, nonce, nonce_len,
-                                        in_tag, in_tag_len, aadvecs,
+  if (!aead_aes_gcm_openv_detached_impl(gcm_ctx, iovecs, nonce, in_tag, aadvecs,
                                         ctx->tag_len)) {
     return 0;
   }
@@ -869,7 +889,6 @@ DEFINE_METHOD_FUNCTION(EVP_AEAD, EVP_aead_aes_128_gcm) {
   out->nonce_len = AES_GCM_NONCE_LENGTH;
   out->overhead = EVP_AEAD_AES_GCM_TAG_LEN;
   out->max_tag_len = EVP_AEAD_AES_GCM_TAG_LEN;
-  out->seal_scatter_supports_extra_in = 1;
 
   out->init = aead_aes_gcm_init;
   out->cleanup = aead_aes_gcm_cleanup;
@@ -884,7 +903,6 @@ DEFINE_METHOD_FUNCTION(EVP_AEAD, EVP_aead_aes_192_gcm) {
   out->nonce_len = AES_GCM_NONCE_LENGTH;
   out->overhead = EVP_AEAD_AES_GCM_TAG_LEN;
   out->max_tag_len = EVP_AEAD_AES_GCM_TAG_LEN;
-  out->seal_scatter_supports_extra_in = 1;
 
   out->init = aead_aes_gcm_init;
   out->cleanup = aead_aes_gcm_cleanup;
@@ -899,7 +917,6 @@ DEFINE_METHOD_FUNCTION(EVP_AEAD, EVP_aead_aes_256_gcm) {
   out->nonce_len = AES_GCM_NONCE_LENGTH;
   out->overhead = EVP_AEAD_AES_GCM_TAG_LEN;
   out->max_tag_len = EVP_AEAD_AES_GCM_TAG_LEN;
-  out->seal_scatter_supports_extra_in = 1;
 
   out->init = aead_aes_gcm_init;
   out->cleanup = aead_aes_gcm_cleanup;
@@ -927,19 +944,18 @@ static int aead_aes_gcm_init_randnonce(EVP_AEAD_CTX *ctx, const uint8_t *key,
 }
 
 static int aead_aes_gcm_sealv_randnonce(const EVP_AEAD_CTX *ctx,
-                                        bssl::Span<const CRYPTO_IOVEC> iovecs,
-                                        uint8_t *out_tag, size_t *out_tag_len,
-                                        size_t max_out_tag_len,
-                                        const uint8_t *external_nonce,
-                                        size_t external_nonce_len,
-                                        bssl::Span<const CRYPTO_IVEC> aadvecs) {
-  if (external_nonce_len != 0) {
+                                        Span<const CRYPTO_IOVEC> iovecs,
+                                        Span<uint8_t> out_tag,
+                                        size_t *out_tag_len,
+                                        Span<const uint8_t> external_nonce,
+                                        Span<const CRYPTO_IVEC> aadvecs) {
+  if (external_nonce.size() != 0) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_INVALID_NONCE_SIZE);
     return 0;
   }
 
   uint8_t nonce[AES_GCM_NONCE_LENGTH];
-  if (max_out_tag_len < sizeof(nonce)) {
+  if (out_tag.size() < sizeof(nonce)) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_BUFFER_TOO_SMALL);
     return 0;
   }
@@ -953,15 +969,14 @@ static int aead_aes_gcm_sealv_randnonce(const EVP_AEAD_CTX *ctx,
 
   const struct aead_aes_gcm_ctx *gcm_ctx =
       (const struct aead_aes_gcm_ctx *)&ctx->state;
-  if (!aead_aes_gcm_sealv_impl(gcm_ctx, iovecs, out_tag, out_tag_len,
-                               max_out_tag_len - AES_GCM_NONCE_LENGTH, nonce,
-                               sizeof(nonce), aadvecs,
-                               ctx->tag_len - AES_GCM_NONCE_LENGTH)) {
+  if (!aead_aes_gcm_sealv_impl(
+          gcm_ctx, iovecs, out_tag.first(out_tag.size() - AES_GCM_NONCE_LENGTH),
+          out_tag_len, nonce, aadvecs, ctx->tag_len - AES_GCM_NONCE_LENGTH)) {
     return 0;
   }
 
-  assert(*out_tag_len + sizeof(nonce) <= max_out_tag_len);
-  memcpy(out_tag + *out_tag_len, nonce, sizeof(nonce));
+  assert(*out_tag_len + sizeof(nonce) <= out_tag.size());
+  CopyToPrefix(nonce, out_tag.subspan(*out_tag_len));
   *out_tag_len += sizeof(nonce);
 
   AEAD_GCM_verify_service_indicator(ctx);
@@ -969,26 +984,24 @@ static int aead_aes_gcm_sealv_randnonce(const EVP_AEAD_CTX *ctx,
 }
 
 static int aead_aes_gcm_openv_detached_randnonce(
-    const EVP_AEAD_CTX *ctx, bssl::Span<const CRYPTO_IOVEC> iovecs,
-    const uint8_t *external_nonce, size_t external_nonce_len,
-    const uint8_t *in_tag, size_t in_tag_len,
-    bssl::Span<const CRYPTO_IVEC> aadvecs) {
-  if (external_nonce_len != 0) {
+    const EVP_AEAD_CTX *ctx, Span<const CRYPTO_IOVEC> iovecs,
+    Span<const uint8_t> external_nonce, Span<const uint8_t> in_tag,
+    Span<const CRYPTO_IVEC> aadvecs) {
+  if (external_nonce.size() != 0) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_INVALID_NONCE_SIZE);
     return 0;
   }
 
-  if (in_tag_len < AES_GCM_NONCE_LENGTH) {
+  if (in_tag.size() < AES_GCM_NONCE_LENGTH) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_BAD_DECRYPT);
     return 0;
   }
-  const uint8_t *nonce = in_tag + in_tag_len - AES_GCM_NONCE_LENGTH;
 
   const struct aead_aes_gcm_ctx *gcm_ctx =
       (const struct aead_aes_gcm_ctx *)&ctx->state;
   if (!aead_aes_gcm_openv_detached_impl(
-          gcm_ctx, iovecs, nonce, AES_GCM_NONCE_LENGTH, in_tag,
-          in_tag_len - AES_GCM_NONCE_LENGTH, aadvecs,
+          gcm_ctx, iovecs, in_tag.last(AES_GCM_NONCE_LENGTH),
+          in_tag.first(in_tag.size() - AES_GCM_NONCE_LENGTH), aadvecs,
           ctx->tag_len - AES_GCM_NONCE_LENGTH)) {
     return 0;
   }
@@ -1004,7 +1017,6 @@ DEFINE_METHOD_FUNCTION(EVP_AEAD, EVP_aead_aes_128_gcm_randnonce) {
   out->nonce_len = 0;
   out->overhead = EVP_AEAD_AES_GCM_TAG_LEN + AES_GCM_NONCE_LENGTH;
   out->max_tag_len = EVP_AEAD_AES_GCM_TAG_LEN + AES_GCM_NONCE_LENGTH;
-  out->seal_scatter_supports_extra_in = 1;
 
   out->init = aead_aes_gcm_init_randnonce;
   out->cleanup = aead_aes_gcm_cleanup;
@@ -1019,7 +1031,6 @@ DEFINE_METHOD_FUNCTION(EVP_AEAD, EVP_aead_aes_256_gcm_randnonce) {
   out->nonce_len = 0;
   out->overhead = EVP_AEAD_AES_GCM_TAG_LEN + AES_GCM_NONCE_LENGTH;
   out->max_tag_len = EVP_AEAD_AES_GCM_TAG_LEN + AES_GCM_NONCE_LENGTH;
-  out->seal_scatter_supports_extra_in = 1;
 
   out->init = aead_aes_gcm_init_randnonce;
   out->cleanup = aead_aes_gcm_cleanup;
@@ -1059,22 +1070,21 @@ static int aead_aes_gcm_tls12_init(EVP_AEAD_CTX *ctx, const uint8_t *key,
 }
 
 static int aead_aes_gcm_tls12_sealv(const EVP_AEAD_CTX *ctx,
-                                    bssl::Span<const CRYPTO_IOVEC> iovecs,
-                                    uint8_t *out_tag, size_t *out_tag_len,
-                                    size_t max_out_tag_len,
-                                    const uint8_t *nonce, size_t nonce_len,
-                                    bssl::Span<const CRYPTO_IVEC> aadvecs) {
+                                    Span<const CRYPTO_IOVEC> iovecs,
+                                    Span<uint8_t> out_tag, size_t *out_tag_len,
+                                    Span<const uint8_t> nonce,
+                                    Span<const CRYPTO_IVEC> aadvecs) {
   struct aead_aes_gcm_tls12_ctx *gcm_ctx =
       (struct aead_aes_gcm_tls12_ctx *)&ctx->state;
 
-  if (nonce_len != AES_GCM_NONCE_LENGTH) {
+  if (nonce.size() != AES_GCM_NONCE_LENGTH) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_UNSUPPORTED_NONCE_SIZE);
     return 0;
   }
 
   // The given nonces must be strictly monotonically increasing.
   uint64_t given_counter =
-      CRYPTO_load_u64_be(nonce + nonce_len - sizeof(uint64_t));
+      CRYPTO_load_u64_be(nonce.last(sizeof(uint64_t)).data());
   if (given_counter == UINT64_MAX || given_counter < gcm_ctx->min_next_nonce) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_INVALID_NONCE);
     return 0;
@@ -1082,8 +1092,7 @@ static int aead_aes_gcm_tls12_sealv(const EVP_AEAD_CTX *ctx,
 
   gcm_ctx->min_next_nonce = given_counter + 1;
 
-  if (!aead_aes_gcm_sealv(ctx, iovecs, out_tag, out_tag_len, max_out_tag_len,
-                          nonce, nonce_len, aadvecs)) {
+  if (!aead_aes_gcm_sealv(ctx, iovecs, out_tag, out_tag_len, nonce, aadvecs)) {
     return 0;
   }
 
@@ -1098,7 +1107,6 @@ DEFINE_METHOD_FUNCTION(EVP_AEAD, EVP_aead_aes_128_gcm_tls12) {
   out->nonce_len = AES_GCM_NONCE_LENGTH;
   out->overhead = EVP_AEAD_AES_GCM_TAG_LEN;
   out->max_tag_len = EVP_AEAD_AES_GCM_TAG_LEN;
-  out->seal_scatter_supports_extra_in = 1;
 
   out->init = aead_aes_gcm_tls12_init;
   out->cleanup = aead_aes_gcm_cleanup;
@@ -1113,7 +1121,6 @@ DEFINE_METHOD_FUNCTION(EVP_AEAD, EVP_aead_aes_256_gcm_tls12) {
   out->nonce_len = AES_GCM_NONCE_LENGTH;
   out->overhead = EVP_AEAD_AES_GCM_TAG_LEN;
   out->max_tag_len = EVP_AEAD_AES_GCM_TAG_LEN;
-  out->seal_scatter_supports_extra_in = 1;
 
   out->init = aead_aes_gcm_tls12_init;
   out->cleanup = aead_aes_gcm_cleanup;
@@ -1154,15 +1161,14 @@ static int aead_aes_gcm_tls13_init(EVP_AEAD_CTX *ctx, const uint8_t *key,
 }
 
 static int aead_aes_gcm_tls13_sealv(const EVP_AEAD_CTX *ctx,
-                                    bssl::Span<const CRYPTO_IOVEC> iovecs,
-                                    uint8_t *out_tag, size_t *out_tag_len,
-                                    size_t max_out_tag_len,
-                                    const uint8_t *nonce, size_t nonce_len,
-                                    bssl::Span<const CRYPTO_IVEC> aadvecs) {
+                                    Span<const CRYPTO_IOVEC> iovecs,
+                                    Span<uint8_t> out_tag, size_t *out_tag_len,
+                                    Span<const uint8_t> nonce,
+                                    Span<const CRYPTO_IVEC> aadvecs) {
   struct aead_aes_gcm_tls13_ctx *gcm_ctx =
       (struct aead_aes_gcm_tls13_ctx *)&ctx->state;
 
-  if (nonce_len != AES_GCM_NONCE_LENGTH) {
+  if (nonce.size() != AES_GCM_NONCE_LENGTH) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_UNSUPPORTED_NONCE_SIZE);
     return 0;
   }
@@ -1171,7 +1177,7 @@ static int aead_aes_gcm_tls13_sealv(const EVP_AEAD_CTX *ctx,
   // https://tools.ietf.org/html/rfc8446#section-5.3 for details of the TLS 1.3
   // nonce construction.
   uint64_t given_counter =
-      CRYPTO_load_u64_be(nonce + nonce_len - sizeof(uint64_t));
+      CRYPTO_load_u64_be(nonce.last(sizeof(uint64_t)).data());
 
   if (gcm_ctx->min_next_nonce == 0) {
     // In the first call the sequence number will be zero and therefore the
@@ -1188,8 +1194,7 @@ static int aead_aes_gcm_tls13_sealv(const EVP_AEAD_CTX *ctx,
     gcm_ctx->min_next_nonce = given_counter + 1;
   }
 
-  if (!aead_aes_gcm_sealv(ctx, iovecs, out_tag, out_tag_len, max_out_tag_len,
-                          nonce, nonce_len, aadvecs)) {
+  if (!aead_aes_gcm_sealv(ctx, iovecs, out_tag, out_tag_len, nonce, aadvecs)) {
     return 0;
   }
 
@@ -1204,7 +1209,6 @@ DEFINE_METHOD_FUNCTION(EVP_AEAD, EVP_aead_aes_128_gcm_tls13) {
   out->nonce_len = AES_GCM_NONCE_LENGTH;
   out->overhead = EVP_AEAD_AES_GCM_TAG_LEN;
   out->max_tag_len = EVP_AEAD_AES_GCM_TAG_LEN;
-  out->seal_scatter_supports_extra_in = 1;
 
   out->init = aead_aes_gcm_tls13_init;
   out->cleanup = aead_aes_gcm_cleanup;
@@ -1219,7 +1223,6 @@ DEFINE_METHOD_FUNCTION(EVP_AEAD, EVP_aead_aes_256_gcm_tls13) {
   out->nonce_len = AES_GCM_NONCE_LENGTH;
   out->overhead = EVP_AEAD_AES_GCM_TAG_LEN;
   out->max_tag_len = EVP_AEAD_AES_GCM_TAG_LEN;
-  out->seal_scatter_supports_extra_in = 1;
 
   out->init = aead_aes_gcm_tls13_init;
   out->cleanup = aead_aes_gcm_cleanup;
@@ -1227,7 +1230,7 @@ DEFINE_METHOD_FUNCTION(EVP_AEAD, EVP_aead_aes_256_gcm_tls13) {
   out->openv_detached = aead_aes_gcm_openv_detached;
 }
 
-int EVP_has_aes_hardware(void) {
+int EVP_has_aes_hardware() {
 #if defined(OPENSSL_X86) || defined(OPENSSL_X86_64)
   return hwaes_capable() && crypto_gcm_clmul_enabled();
 #elif defined(OPENSSL_ARM) || defined(OPENSSL_AARCH64)

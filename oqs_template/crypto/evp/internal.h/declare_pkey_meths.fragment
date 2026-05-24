@@ -1,4 +1,0 @@
-{% for sig in config['sigs'] %}
-extern const EVP_PKEY_CTX_METHOD {{ sig['name'] }}_pkey_meth;
-{%- endfor %}
-

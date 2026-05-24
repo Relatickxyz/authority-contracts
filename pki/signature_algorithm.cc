@@ -130,6 +130,33 @@ const uint8_t kOidRsaSsaPss[] = {OBJ_ENC_rsassaPss};
 // In dotted notation: 1.2.840.113549.1.1.8
 const uint8_t kOidMgf1[] = {OBJ_ENC_mgf1};
 
+// From RFC 9881:
+//
+//     id-ml-dsa-44 OBJECT IDENTIFIER ::= { joint-iso-itu-t(2)
+//              country(16) us(840) organization(1) gov(101) csor(3)
+//              nistAlgorithm(4) sigAlgs(3) id-ml-dsa-44(17) }
+//
+// In dotted notation: 2.16.840.1.101.3.4.3.17
+const uint8_t kOidAlgMldsa44[] = {OBJ_ENC_ML_DSA_44};
+
+// From RFC 9881:
+//
+//     id-ml-dsa-65 OBJECT IDENTIFIER ::= { joint-iso-itu-t(2)
+//              country(16) us(840) organization(1) gov(101) csor(3)
+//              nistAlgorithm(4) sigAlgs(3) id-ml-dsa-65(18) }
+//
+// In dotted notation: 2.16.840.1.101.3.4.3.18
+const uint8_t kOidAlgMldsa65[] = {OBJ_ENC_ML_DSA_65};
+
+// From RFC 9881:
+//
+//     id-ml-dsa-87 OBJECT IDENTIFIER ::= { joint-iso-itu-t(2)
+//              country(16) us(840) organization(1) gov(101) csor(3)
+//              nistAlgorithm(4) sigAlgs(3) id-ml-dsa-87(19) }
+//
+// In dotted notation: 2.16.840.1.101.3.4.3.19
+const uint8_t kOidAlgMldsa87[] = {OBJ_ENC_ML_DSA_87};
+
 // From draft-davidben-tls-merkle-tree-certs-08:
 //
 //   id-alg-mtcProof OBJECT IDENTIFIER ::= {
@@ -155,12 +182,9 @@ const uint8_t kOidMayo1[] = {0x2b, 0xce, 0x0f, 0x08, 0x01, 0x03};
 const uint8_t kOidMayo2[] = {0x2b, 0xce, 0x0f, 0x08, 0x02, 0x03};
 const uint8_t kOidMayo3[] = {0x2b, 0xce, 0x0f, 0x08, 0x03, 0x03};
 const uint8_t kOidMayo5[] = {0x2b, 0xce, 0x0f, 0x08, 0x05, 0x03};
-const uint8_t kOidMldsa44[] = {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x11};
-const uint8_t kOidP256_mldsa44[] = {0x2b, 0xce, 0x0f, 0x07, 0x05};
-const uint8_t kOidMldsa65[] = {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x12};
-const uint8_t kOidP384_mldsa65[] = {0x2b, 0xce, 0x0f, 0x07, 0x07};
-const uint8_t kOidMldsa87[] = {0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x13};
-const uint8_t kOidP521_mldsa87[] = {0x2b, 0xce, 0x0f, 0x07, 0x08};
+const uint8_t kOidP256_mayo2[] = {0x2b, 0xce, 0x0f, 0x08, 0x02, 0x04};
+const uint8_t kOidP384_mayo3[] = {0x2b, 0xce, 0x0f, 0x08, 0x03, 0x04};
+const uint8_t kOidP521_mayo5[] = {0x2b, 0xce, 0x0f, 0x08, 0x05, 0x04};
 const uint8_t kOidSnova2454[] = {0x2b, 0xce, 0x0f, 0x0a, 0x01, 0x01};
 const uint8_t kOidSnova2454esk[] = {0x2b, 0xce, 0x0f, 0x0a, 0x03, 0x01};
 const uint8_t kOidSnova37172[] = {0x2b, 0xce, 0x0f, 0x0a, 0x05, 0x01};
@@ -470,23 +494,14 @@ std::optional<SignatureAlgorithm> ParseSignatureAlgorithm(
   if (oid == der::Input(kOidMayo5)) {
     return SignatureAlgorithm::kMayo5;
   }
-  if (oid == der::Input(kOidMldsa44)) {
-    return SignatureAlgorithm::kMldsa44;
+  if (oid == der::Input(kOidP256_mayo2)) {
+    return SignatureAlgorithm::kP256_mayo2;
   }
-  if (oid == der::Input(kOidP256_mldsa44)) {
-    return SignatureAlgorithm::kP256_mldsa44;
+  if (oid == der::Input(kOidP384_mayo3)) {
+    return SignatureAlgorithm::kP384_mayo3;
   }
-  if (oid == der::Input(kOidMldsa65)) {
-    return SignatureAlgorithm::kMldsa65;
-  }
-  if (oid == der::Input(kOidP384_mldsa65)) {
-    return SignatureAlgorithm::kP384_mldsa65;
-  }
-  if (oid == der::Input(kOidMldsa87)) {
-    return SignatureAlgorithm::kMldsa87;
-  }
-  if (oid == der::Input(kOidP521_mldsa87)) {
-    return SignatureAlgorithm::kP521_mldsa87;
+  if (oid == der::Input(kOidP521_mayo5)) {
+    return SignatureAlgorithm::kP521_mayo5;
   }
   if (oid == der::Input(kOidSnova2454)) {
     return SignatureAlgorithm::kSnova2454;
@@ -541,6 +556,19 @@ std::optional<SignatureAlgorithm> ParseSignatureAlgorithm(
   }
 ///// OQS_TEMPLATE_FRAGMENT_PARSE_SIG_OIDS_END
 
+  // RFC 9881 requires that the parameters for ML-DSA algorithms be absent
+  // ("The contents of the parameters component for each algorithm MUST be
+  // absent.");
+  if (oid == der::Input(kOidAlgMldsa44) && params.empty()) {
+    return SignatureAlgorithm::kMldsa44;
+  }
+  if (oid == der::Input(kOidAlgMldsa65) && params.empty()) {
+    return SignatureAlgorithm::kMldsa65;
+  }
+  if (oid == der::Input(kOidAlgMldsa87) && params.empty()) {
+    return SignatureAlgorithm::kMldsa87;
+  }
+
   if (oid == der::Input(kOidRsaSsaPss)) {
     return ParseRsaPss(params);
   }
@@ -587,8 +615,7 @@ std::optional<DigestAlgorithm> GetTlsServerEndpointDigestAlgorithm(
     case SignatureAlgorithm::kFalconpadded512:
     case SignatureAlgorithm::kMayo1:
     case SignatureAlgorithm::kMayo2:
-    case SignatureAlgorithm::kMldsa44:
-    case SignatureAlgorithm::kP256_mldsa44:
+    case SignatureAlgorithm::kP256_mayo2:
     case SignatureAlgorithm::kSnova2454:
     case SignatureAlgorithm::kSnova2454esk:
     case SignatureAlgorithm::kSnova37172:
@@ -599,8 +626,7 @@ std::optional<DigestAlgorithm> GetTlsServerEndpointDigestAlgorithm(
       return DigestAlgorithm::Sha256;
 
     case SignatureAlgorithm::kMayo3:
-    case SignatureAlgorithm::kMldsa65:
-    case SignatureAlgorithm::kP384_mldsa65:
+    case SignatureAlgorithm::kP384_mayo3:
     case SignatureAlgorithm::kSnova2455:
     case SignatureAlgorithm::kSlhdsasha2192s:
     case SignatureAlgorithm::kSlhdsasha2192f:
@@ -611,8 +637,7 @@ std::optional<DigestAlgorithm> GetTlsServerEndpointDigestAlgorithm(
     case SignatureAlgorithm::kFalcon1024:
     case SignatureAlgorithm::kFalconpadded1024:
     case SignatureAlgorithm::kMayo5:
-    case SignatureAlgorithm::kMldsa87:
-    case SignatureAlgorithm::kP521_mldsa87:
+    case SignatureAlgorithm::kP521_mayo5:
     case SignatureAlgorithm::kSnova2965:
     case SignatureAlgorithm::kSlhdsasha2256s:
     case SignatureAlgorithm::kSlhdsasha2256f:
@@ -631,8 +656,12 @@ std::optional<DigestAlgorithm> GetTlsServerEndpointDigestAlgorithm(
     case SignatureAlgorithm::kRsaPssSha512:
       return DigestAlgorithm::Sha512;
 
-    // This is not implemented for MTCs.
+    // RFC 5929 (nor other references) does not define digests to use for these
+    // signature algorithms:
     case SignatureAlgorithm::kMtcProofDraftDavidben08:
+    case SignatureAlgorithm::kMldsa44:
+    case SignatureAlgorithm::kMldsa65:
+    case SignatureAlgorithm::kMldsa87:
       return std::nullopt;
   }
   return std::nullopt;

@@ -62,12 +62,9 @@ enum class SignatureAlgorithm {
   kMayo2,
   kMayo3,
   kMayo5,
-  kMldsa44,
-  kP256_mldsa44,
-  kMldsa65,
-  kP384_mldsa65,
-  kMldsa87,
-  kP521_mldsa87,
+  kP256_mayo2,
+  kP384_mayo3,
+  kP521_mayo5,
   kSnova2454,
   kSnova2454esk,
   kSnova37172,
@@ -93,7 +90,10 @@ enum class SignatureAlgorithm {
   kRsaPssSha384,
   kRsaPssSha512,
   kMtcProofDraftDavidben08,
-  kMaxValue = kMtcProofDraftDavidben08,
+  kMldsa44,
+  kMldsa65,
+  kMldsa87,
+  kMaxValue = kMldsa87,
 };
 
 // Parses AlgorithmIdentifier as defined by RFC 5280 section 4.1.1.2:

@@ -30,6 +30,9 @@
 #include "../fipsmodule/cipher/internal.h"
 #include "../internal.h"
 
+
+using namespace bssl;
+
 // Implementation of AES-EAX defined in
 // https://www.iacr.org/archive/fse2004/30170391/30170391.pdf.
 
@@ -117,8 +120,8 @@ static void pad(const struct aead_aes_eax_ctx *aes_ctx,
 
 template <typename IVEC>
 static void omac_with_tag(const struct aead_aes_eax_ctx *aes_ctx,
-                          uint8_t out[AES_BLOCK_SIZE],
-                          bssl::Span<const IVEC> ivecs, uint8_t tag) {
+                          uint8_t out[AES_BLOCK_SIZE], Span<const IVEC> ivecs,
+                          uint8_t tag) {
   OPENSSL_memset(out, 0, AES_BLOCK_SIZE);
   out[AES_BLOCK_SIZE - 1] = tag;
   size_t in_len = bssl::iovec::TotalLength(ivecs);
@@ -159,7 +162,7 @@ static void omac_with_tag(const struct aead_aes_eax_ctx *aes_ctx,
 
 static void omac_with_tag_iovec_out(const struct aead_aes_eax_ctx *aes_ctx,
                                     uint8_t out[AES_BLOCK_SIZE],
-                                    bssl::Span<const CRYPTO_IOVEC> iovecs,
+                                    Span<const CRYPTO_IOVEC> iovecs,
                                     uint8_t tag) {
   OPENSSL_memset(out, 0, AES_BLOCK_SIZE);
   out[AES_BLOCK_SIZE - 1] = tag;
@@ -201,7 +204,7 @@ static void omac_with_tag_iovec_out(const struct aead_aes_eax_ctx *aes_ctx,
 // Encrypts/decrypts |in_len| bytes from |in| to |out| using AES-CTR with |n| as
 // the IV.
 static void aes_ctr(const struct aead_aes_eax_ctx *aes_ctx,
-                    bssl::Span<const CRYPTO_IOVEC> iovecs,
+                    Span<const CRYPTO_IOVEC> iovecs,
                     const uint8_t n[AES_BLOCK_SIZE]) {
   uint8_t ivec[AES_BLOCK_SIZE];
   OPENSSL_memcpy(ivec, n, AES_BLOCK_SIZE);
@@ -216,20 +219,19 @@ static void aes_ctr(const struct aead_aes_eax_ctx *aes_ctx,
 }
 
 static int aead_aes_eax_sealv(const EVP_AEAD_CTX *ctx,
-                              bssl::Span<const CRYPTO_IOVEC> iovecs,
-                              uint8_t *out_tag, size_t *out_tag_len,
-                              size_t max_out_tag_len, const uint8_t *nonce,
-                              size_t nonce_len,
-                              bssl::Span<const CRYPTO_IVEC> aadvecs) {
+                              Span<const CRYPTO_IOVEC> iovecs,
+                              Span<uint8_t> out_tag, size_t *out_tag_len,
+                              Span<const uint8_t> nonce,
+                              Span<const CRYPTO_IVEC> aadvecs) {
   // We use the full 128 bits of the nonce as counter, so no need to check the
   // plaintext size.
 
-  if (max_out_tag_len < ctx->tag_len) {
+  if (out_tag.size() < ctx->tag_len) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_BUFFER_TOO_SMALL);
     return 0;
   }
 
-  if (nonce_len != 12 && nonce_len != 16) {
+  if (nonce.size() != 12 && nonce.size() != 16) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_UNSUPPORTED_NONCE_SIZE);
     return 0;
   }
@@ -240,9 +242,9 @@ static int aead_aes_eax_sealv(const EVP_AEAD_CTX *ctx,
   // N <- OMAC(0 || nonce)
   uint8_t n[AES_BLOCK_SIZE];
   CRYPTO_IVEC noncevec[1];
-  noncevec[0].in = nonce;
-  noncevec[0].len = nonce_len;
-  omac_with_tag(aes_ctx, n, bssl::Span<const CRYPTO_IVEC>(noncevec), /*tag=*/0);
+  noncevec[0].in = nonce.data();
+  noncevec[0].len = nonce.size();
+  omac_with_tag(aes_ctx, n, Span<const CRYPTO_IVEC>(noncevec), /*tag=*/0);
   // H <- OMAC(1 || ad)
   uint8_t h[AES_BLOCK_SIZE];
   omac_with_tag(aes_ctx, h, aadvecs, /*tag=*/1);
@@ -251,20 +253,20 @@ static int aead_aes_eax_sealv(const EVP_AEAD_CTX *ctx,
   aes_ctr(aes_ctx, iovecs, n);
 
   // MAC <- OMAC(2 || C)
-  omac_with_tag_iovec_out(aes_ctx, out_tag, iovecs, /*tag=*/2);
+  omac_with_tag_iovec_out(aes_ctx, out_tag.data(), iovecs, /*tag=*/2);
   // MAC <- N ^ C ^ H
-  CRYPTO_xor16(out_tag, n, out_tag);
-  CRYPTO_xor16(out_tag, h, out_tag);
+  CRYPTO_xor16(out_tag.data(), n, out_tag.data());
+  CRYPTO_xor16(out_tag.data(), h, out_tag.data());
 
   *out_tag_len = ctx->tag_len;
   return 1;
 }
 
 static int aead_aes_eax_openv_detached(const EVP_AEAD_CTX *ctx,
-                                       bssl::Span<const CRYPTO_IOVEC> iovecs,
-                                       const uint8_t *nonce, size_t nonce_len,
-                                       const uint8_t *in_tag, size_t in_tag_len,
-                                       bssl::Span<const CRYPTO_IVEC> aadvecs) {
+                                       Span<const CRYPTO_IOVEC> iovecs,
+                                       Span<const uint8_t> nonce,
+                                       Span<const uint8_t> in_tag,
+                                       Span<const CRYPTO_IVEC> aadvecs) {
   const uint64_t ad_len_64 = bssl::iovec::TotalLength(aadvecs);
   if (ad_len_64 >= (UINT64_C(1) << 61)) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_TOO_LARGE);
@@ -272,13 +274,13 @@ static int aead_aes_eax_openv_detached(const EVP_AEAD_CTX *ctx,
   }
 
   const uint64_t in_len_64 = bssl::iovec::TotalLength(iovecs);
-  if (in_tag_len != EVP_AEAD_AES_EAX_TAG_LEN ||
+  if (in_tag.size() != EVP_AEAD_AES_EAX_TAG_LEN ||
       in_len_64 > (UINT64_C(1) << 36) + AES_BLOCK_SIZE) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_BAD_DECRYPT);
     return 0;
   }
 
-  if (nonce_len != 12 && nonce_len != 16) {
+  if (nonce.size() != 12 && nonce.size() != 16) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_UNSUPPORTED_NONCE_SIZE);
     return 0;
   }
@@ -289,9 +291,9 @@ static int aead_aes_eax_openv_detached(const EVP_AEAD_CTX *ctx,
   // N <- OMAC(0 || nonce)
   uint8_t n[AES_BLOCK_SIZE];
   CRYPTO_IVEC noncevec[1];
-  noncevec[0].in = nonce;
-  noncevec[0].len = nonce_len;
-  omac_with_tag(aes_ctx, n, bssl::Span<const CRYPTO_IVEC>(noncevec),
+  noncevec[0].in = nonce.data();
+  noncevec[0].len = nonce.size();
+  omac_with_tag(aes_ctx, n, Span<const CRYPTO_IVEC>(noncevec),
                 /*tag=*/0);
   // H <- OMAC(1 || ad)
   uint8_t h[AES_BLOCK_SIZE];
@@ -304,7 +306,7 @@ static int aead_aes_eax_openv_detached(const EVP_AEAD_CTX *ctx,
   CRYPTO_xor16(mac, n, mac);
   CRYPTO_xor16(mac, h, mac);
 
-  if (CRYPTO_memcmp(mac, in_tag, in_tag_len) != 0) {
+  if (CRYPTO_memcmp(mac, in_tag.data(), in_tag.size()) != 0) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_BAD_DECRYPT);
     return 0;
   }
@@ -319,14 +321,10 @@ static const EVP_AEAD aead_aes_128_eax = {
     16,                        // nonce length
     EVP_AEAD_AES_EAX_TAG_LEN,  // overhead
     EVP_AEAD_AES_EAX_TAG_LEN,  // max tag length
-    0,                         // seal_scatter_supports_extra_in
 
     aead_aes_eax_init,
     nullptr,  // init_with_direction
     aead_aes_eax_cleanup,
-    nullptr,  // open
-    nullptr,  // seal_scatter
-    nullptr,  // open_gather
     nullptr,  // openv
     aead_aes_eax_sealv,
     aead_aes_eax_openv_detached,
@@ -339,14 +337,10 @@ static const EVP_AEAD aead_aes_256_eax = {
     16,                        // nonce length
     EVP_AEAD_AES_EAX_TAG_LEN,  // overhead
     EVP_AEAD_AES_EAX_TAG_LEN,  // max tag length
-    0,                         // seal_scatter_supports_extra_in
 
     aead_aes_eax_init,
     nullptr,  // init_with_direction
     aead_aes_eax_cleanup,
-    nullptr,  // open
-    nullptr,  // seal_scatter
-    nullptr,  // open_gather
     nullptr,  // openv
     aead_aes_eax_sealv,
     aead_aes_eax_openv_detached,
@@ -354,6 +348,6 @@ static const EVP_AEAD aead_aes_256_eax = {
     nullptr,  // tag_len
 };
 
-const EVP_AEAD *EVP_aead_aes_128_eax(void) { return &aead_aes_128_eax; }
+const EVP_AEAD *EVP_aead_aes_128_eax() { return &aead_aes_128_eax; }
 
-const EVP_AEAD *EVP_aead_aes_256_eax(void) { return &aead_aes_256_eax; }
+const EVP_AEAD *EVP_aead_aes_256_eax() { return &aead_aes_256_eax; }

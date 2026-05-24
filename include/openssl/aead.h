@@ -424,12 +424,6 @@ struct crypto_iovec_st {
 // ciphertext to the |out| pointers of |iovec| and the authentication tag to
 // |out_tag|. It returns one on success and zero otherwise.
 //
-// WARNING: This is a preview API and should not be used yet. Not all AEADs
-// support it, or support may exist but be slow.
-//
-// TODO(crbug.com/383343306): remove the above note once this is implemented
-// for all ciphers.
-//
 // This function computes the same output as |EVP_AEAD_CTX_seal_scatter|, but
 // without requiring the input or output to be a contiguous buffer. The
 // individual input and output pieces are logically concatenated for a single
@@ -615,6 +609,14 @@ OPENSSL_EXPORT int EVP_AEAD_CTX_get_iv(const EVP_AEAD_CTX *ctx,
 // |EVP_AEAD_CTX_seal_scatter| and writes it to |*out_tag_len|. It returns one
 // on success or zero on error. |in_len| and |extra_in_len| must equal the
 // arguments of the same names passed to |EVP_AEAD_CTX_seal_scatter|.
+//
+// To compute the exact byte length of the output written by
+// |EVP_AEAD_CTX_seal|, set |extra_in_len| to zero and add |in_len| to the
+// result.
+//
+// To compute the exact byte length of the tag written by |EVP_AEAD_CTX_sealv|,
+// set |in_len| to the sum of |len| over the entire |iovec|, and set
+// |extra_in_len| to zero.
 OPENSSL_EXPORT int EVP_AEAD_CTX_tag_len(const EVP_AEAD_CTX *ctx,
                                         size_t *out_tag_len,
                                         const size_t in_len,

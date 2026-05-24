@@ -28,7 +28,7 @@ Both liboqs and this fork are part of the **Open Quantum Safe (OQS) project**, w
 
 ## Status
 
-This fork is built on top of [commit 52b1463](https://github.com/google/boringssl/tree/52b1463b45712c747a810be819a9cd41ab33fc46), and adds:
+This fork is built on top of [commit 956bac6](https://github.com/google/boringssl/commit/956bac6e4db9b33789dcedb5ea3f28e51030cead), and adds:
 
 - quantum-safe key exchange
 - hybrid (quantum-safe + elliptic curve) key exchange

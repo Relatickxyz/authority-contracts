@@ -26,6 +26,7 @@
 #include <openssl/mem.h>
 #include <openssl/span.h>
 
+#include "../crypto/bytestring/internal.h"
 #include "../crypto/internal.h"
 #include "internal.h"
 
@@ -33,52 +34,57 @@
 BSSL_NAMESPACE_BEGIN
 
 bool ssl_is_key_type_supported(int key_type) {
-  return key_type == EVP_PKEY_RSA || key_type == EVP_PKEY_EC ||
-         key_type == EVP_PKEY_ED25519 ||
+  switch (key_type) {
+    case EVP_PKEY_RSA:
+    case EVP_PKEY_EC:
+    case EVP_PKEY_ED25519:
 ///// OQS_TEMPLATE_FRAGMENT_CHECK_KEY_TYPE_START
-         key_type == EVP_PKEY_CROSSRSDP128BALANCED ||
-         key_type == EVP_PKEY_OV_IP_PKC ||
-         key_type == EVP_PKEY_OV_IP_PKC_SKC ||
-         key_type == EVP_PKEY_FALCON1024 ||
-         key_type == EVP_PKEY_FALCON512 ||
-         key_type == EVP_PKEY_RSA3072_FALCON512 ||
-         key_type == EVP_PKEY_FALCONPADDED1024 ||
-         key_type == EVP_PKEY_FALCONPADDED512 ||
-         key_type == EVP_PKEY_MAYO1 ||
-         key_type == EVP_PKEY_MAYO2 ||
-         key_type == EVP_PKEY_MAYO3 ||
-         key_type == EVP_PKEY_MAYO5 ||
-         key_type == EVP_PKEY_MLDSA44 ||
-         key_type == EVP_PKEY_P256_MLDSA44 ||
-         key_type == EVP_PKEY_MLDSA65 ||
-         key_type == EVP_PKEY_P384_MLDSA65 ||
-         key_type == EVP_PKEY_MLDSA87 ||
-         key_type == EVP_PKEY_P521_MLDSA87 ||
-         key_type == EVP_PKEY_SNOVA2454 ||
-         key_type == EVP_PKEY_SNOVA2454ESK ||
-         key_type == EVP_PKEY_SNOVA37172 ||
-         key_type == EVP_PKEY_SNOVA2455 ||
-         key_type == EVP_PKEY_SNOVA2965 ||
-         key_type == EVP_PKEY_SLHDSASHA2128S ||
-         key_type == EVP_PKEY_SLHDSASHA2128F ||
-         key_type == EVP_PKEY_SLHDSASHA2192S ||
-         key_type == EVP_PKEY_SLHDSASHA2192F ||
-         key_type == EVP_PKEY_SLHDSASHA2256S ||
-         key_type == EVP_PKEY_SLHDSASHA2256F ||
-         key_type == EVP_PKEY_SLHDSASHAKE128S ||
-         key_type == EVP_PKEY_SLHDSASHAKE128F ||
-         key_type == EVP_PKEY_SLHDSASHAKE192S ||
-         key_type == EVP_PKEY_SLHDSASHAKE192F ||
-         key_type == EVP_PKEY_SLHDSASHAKE256S ||
-         key_type == EVP_PKEY_SLHDSASHAKE256F;
+    case EVP_PKEY_CROSSRSDP128BALANCED:
+    case EVP_PKEY_OV_IP_PKC:
+    case EVP_PKEY_OV_IP_PKC_SKC:
+    case EVP_PKEY_FALCON1024:
+    case EVP_PKEY_FALCON512:
+    case EVP_PKEY_RSA3072_FALCON512:
+    case EVP_PKEY_FALCONPADDED1024:
+    case EVP_PKEY_FALCONPADDED512:
+    case EVP_PKEY_MAYO1:
+    case EVP_PKEY_MAYO2:
+    case EVP_PKEY_MAYO3:
+    case EVP_PKEY_MAYO5:
+    case EVP_PKEY_P256_MAYO2:
+    case EVP_PKEY_P384_MAYO3:
+    case EVP_PKEY_P521_MAYO5:
+    case EVP_PKEY_SNOVA2454:
+    case EVP_PKEY_SNOVA2454ESK:
+    case EVP_PKEY_SNOVA37172:
+    case EVP_PKEY_SNOVA2455:
+    case EVP_PKEY_SNOVA2965:
+    case EVP_PKEY_SLHDSASHA2128S:
+    case EVP_PKEY_SLHDSASHA2128F:
+    case EVP_PKEY_SLHDSASHA2192S:
+    case EVP_PKEY_SLHDSASHA2192F:
+    case EVP_PKEY_SLHDSASHA2256S:
+    case EVP_PKEY_SLHDSASHA2256F:
+    case EVP_PKEY_SLHDSASHAKE128S:
+    case EVP_PKEY_SLHDSASHAKE128F:
+    case EVP_PKEY_SLHDSASHAKE192S:
+    case EVP_PKEY_SLHDSASHAKE192F:
+    case EVP_PKEY_SLHDSASHAKE256S:
+    case EVP_PKEY_SLHDSASHAKE256F:
 ///// OQS_TEMPLATE_FRAGMENT_CHECK_KEY_TYPE_END
+    case EVP_PKEY_ML_DSA_44:
+    case EVP_PKEY_ML_DSA_65:
+    case EVP_PKEY_ML_DSA_87:
+      return true;
+  }
+  return false;
 }
 
 typedef struct {
   uint16_t sigalg;
   int pkey_type;
   int curve;
-  const EVP_MD *(*digest_func)(void);
+  const EVP_MD *(*digest_func)();
   bool is_rsa_pss;
   bool tls12_ok;
   bool tls13_ok;
@@ -104,7 +110,7 @@ static const SSL_SIGNATURE_ALGORITHM kSignatureAlgorithms[] = {
      /*client_only=*/false},
 
     // Legacy PKCS#1 v1.5 code points are only allowed in TLS 1.3 and
-    // client-only. See draft-ietf-tls-tls13-pkcs1-00.
+    // client-only. See RFC 9963.
     {SSL_SIGN_RSA_PKCS1_SHA256_LEGACY, EVP_PKEY_RSA, NID_undef, &EVP_sha256,
      /*is_rsa_pss=*/false, /*tls12_ok=*/false, /*tls13_ok=*/true,
      /*client_only=*/true},
@@ -135,6 +141,7 @@ static const SSL_SIGNATURE_ALGORITHM kSignatureAlgorithms[] = {
     {SSL_SIGN_ED25519, EVP_PKEY_ED25519, NID_undef, nullptr,
      /*is_rsa_pss=*/false, /*tls12_ok=*/true, /*tls13_ok=*/true,
      /*client_only=*/false},
+
 ///// OQS_TEMPLATE_FRAGMENT_LIST_SSL_SIG_ALGS_START
     {SSL_SIGN_CROSSRSDP128BALANCED, EVP_PKEY_CROSSRSDP128BALANCED, NID_undef, &EVP_sha256, false, true, true, false},
     {SSL_SIGN_OV_IP_PKC, EVP_PKEY_OV_IP_PKC, NID_undef, &EVP_sha256, false, true, true, false},
@@ -148,12 +155,9 @@ static const SSL_SIGNATURE_ALGORITHM kSignatureAlgorithms[] = {
     {SSL_SIGN_MAYO2, EVP_PKEY_MAYO2, NID_undef, &EVP_sha256, false, true, true, false},
     {SSL_SIGN_MAYO3, EVP_PKEY_MAYO3, NID_undef, &EVP_sha384, false, true, true, false},
     {SSL_SIGN_MAYO5, EVP_PKEY_MAYO5, NID_undef, &EVP_sha512, false, true, true, false},
-    {SSL_SIGN_MLDSA44, EVP_PKEY_MLDSA44, NID_undef, &EVP_sha256, false, true, true, false},
-    {SSL_SIGN_P256_MLDSA44, EVP_PKEY_P256_MLDSA44, NID_undef, &EVP_sha256, false, true, true, false},
-    {SSL_SIGN_MLDSA65, EVP_PKEY_MLDSA65, NID_undef, &EVP_sha384, false, true, true, false},
-    {SSL_SIGN_P384_MLDSA65, EVP_PKEY_P384_MLDSA65, NID_undef, &EVP_sha384, false, true, true, false},
-    {SSL_SIGN_MLDSA87, EVP_PKEY_MLDSA87, NID_undef, &EVP_sha512, false, true, true, false},
-    {SSL_SIGN_P521_MLDSA87, EVP_PKEY_P521_MLDSA87, NID_undef, &EVP_sha512, false, true, true, false},
+    {SSL_SIGN_P256_MAYO2, EVP_PKEY_P256_MAYO2, NID_undef, &EVP_sha256, false, true, true, false},
+    {SSL_SIGN_P384_MAYO3, EVP_PKEY_P384_MAYO3, NID_undef, &EVP_sha384, false, true, true, false},
+    {SSL_SIGN_P521_MAYO5, EVP_PKEY_P521_MAYO5, NID_undef, &EVP_sha512, false, true, true, false},
     {SSL_SIGN_SNOVA2454, EVP_PKEY_SNOVA2454, NID_undef, &EVP_sha256, false, true, true, false},
     {SSL_SIGN_SNOVA2454ESK, EVP_PKEY_SNOVA2454ESK, NID_undef, &EVP_sha256, false, true, true, false},
     {SSL_SIGN_SNOVA37172, EVP_PKEY_SNOVA37172, NID_undef, &EVP_sha256, false, true, true, false},
@@ -172,6 +176,16 @@ static const SSL_SIGNATURE_ALGORITHM kSignatureAlgorithms[] = {
     {SSL_SIGN_SLHDSASHAKE256S, EVP_PKEY_SLHDSASHAKE256S, NID_undef, &EVP_sha512, false, true, true, false},
     {SSL_SIGN_SLHDSASHAKE256F, EVP_PKEY_SLHDSASHAKE256F, NID_undef, &EVP_sha512, false, true, true, false},
 ///// OQS_TEMPLATE_FRAGMENT_LIST_SSL_SIG_ALGS_END
+
+    {SSL_SIGN_ML_DSA_44, EVP_PKEY_ML_DSA_44, NID_undef, nullptr,
+     /*is_rsa_pss=*/false, /*tls12_ok=*/false, /*tls13_ok=*/true,
+     /*client_only=*/false},
+    {SSL_SIGN_ML_DSA_65, EVP_PKEY_ML_DSA_65, NID_undef, nullptr,
+     /*is_rsa_pss=*/false, /*tls12_ok=*/false, /*tls13_ok=*/true,
+     /*client_only=*/false},
+    {SSL_SIGN_ML_DSA_87, EVP_PKEY_ML_DSA_87, NID_undef, nullptr,
+     /*is_rsa_pss=*/false, /*tls12_ok=*/false, /*tls13_ok=*/true,
+     /*client_only=*/false},
 };
 
 static const SSL_SIGNATURE_ALGORITHM *get_signature_algorithm(uint16_t sigalg) {
@@ -202,12 +216,9 @@ bssl::UniquePtr<EVP_PKEY> ssl_parse_peer_subject_public_key_info(
       EVP_pkey_mayo2(),
       EVP_pkey_mayo3(),
       EVP_pkey_mayo5(),
-      EVP_pkey_mldsa44(),
-      EVP_pkey_p256_mldsa44(),
-      EVP_pkey_mldsa65(),
-      EVP_pkey_p384_mldsa65(),
-      EVP_pkey_mldsa87(),
-      EVP_pkey_p521_mldsa87(),
+      EVP_pkey_p256_mayo2(),
+      EVP_pkey_p384_mayo3(),
+      EVP_pkey_p521_mayo5(),
       EVP_pkey_snova2454(),
       EVP_pkey_snova2454esk(),
       EVP_pkey_snova37172(),
@@ -226,8 +237,9 @@ bssl::UniquePtr<EVP_PKEY> ssl_parse_peer_subject_public_key_info(
       EVP_pkey_slhdsashake256s(),
       EVP_pkey_slhdsashake256f(),
 ///// OQS_TEMPLATE_FRAGMENT_LIST_PEER_SIG_ALGS_END
-      EVP_pkey_rsa(),     EVP_pkey_ec_p256(), EVP_pkey_ec_p384(),
-      EVP_pkey_ec_p521(), EVP_pkey_ed25519(),
+      EVP_pkey_rsa(),       EVP_pkey_ec_p256(),   EVP_pkey_ec_p384(),
+      EVP_pkey_ec_p521(),   EVP_pkey_ed25519(),   EVP_pkey_ml_dsa_44(),
+      EVP_pkey_ml_dsa_65(), EVP_pkey_ml_dsa_87(),
   };
   return bssl::UniquePtr<EVP_PKEY>(EVP_PKEY_from_subject_public_key_info(
       spki.data(), spki.size(), algs, std::size(algs)));
@@ -321,7 +333,7 @@ enum ssl_private_key_result_t ssl_private_key_sign(
     SSL_HANDSHAKE *hs, uint8_t *out, size_t *out_len, size_t max_out,
     uint16_t sigalg, Span<const uint8_t> in) {
   SSL *const ssl = hs->ssl;
-  const SSL_CREDENTIAL *const cred = hs->credential.get();
+  const SSLCredential *const cred = hs->credential.get();
   SSL_HANDSHAKE_HINTS *const hints = hs->hints.get();
   Array<uint8_t> spki;
   if (hints) {
@@ -352,8 +364,16 @@ enum ssl_private_key_result_t ssl_private_key_sign(
   assert(!hs->can_release_private_key);
 
   if (key_method != nullptr) {
+    if (key_method->sign == nullptr) {
+      OPENSSL_PUT_ERROR(SSL, ERR_R_INTERNAL_ERROR);
+      return ssl_private_key_failure;
+    }
     enum ssl_private_key_result_t ret;
     if (hs->pending_private_key_op) {
+      if (key_method->complete == nullptr) {
+        OPENSSL_PUT_ERROR(SSL, ERR_R_INTERNAL_ERROR);
+        return ssl_private_key_failure;
+      }
       ret = key_method->complete(ssl, out, out_len, max_out);
     } else {
       ret = key_method->sign(ssl, out, out_len, max_out, sigalg, in.data(),
@@ -409,11 +429,19 @@ enum ssl_private_key_result_t ssl_private_key_decrypt(SSL_HANDSHAKE *hs,
                                                       size_t max_out,
                                                       Span<const uint8_t> in) {
   SSL *const ssl = hs->ssl;
-  const SSL_CREDENTIAL *const cred = hs->credential.get();
+  const SSLCredential *const cred = hs->credential.get();
   assert(!hs->can_release_private_key);
   if (cred->key_method != nullptr) {
+    if (cred->key_method->decrypt == nullptr) {
+      OPENSSL_PUT_ERROR(SSL, ERR_R_INTERNAL_ERROR);
+      return ssl_private_key_failure;
+    }
     enum ssl_private_key_result_t ret;
     if (hs->pending_private_key_op) {
+      if (cred->key_method->complete == nullptr) {
+        OPENSSL_PUT_ERROR(SSL, ERR_R_INTERNAL_ERROR);
+        return ssl_private_key_failure;
+      }
       ret = cred->key_method->complete(ssl, out, out_len, max_out);
     } else {
       ret = cred->key_method->decrypt(ssl, out, out_len, max_out, in.data(),
@@ -606,12 +634,9 @@ static const SignatureAlgorithmName kSignatureAlgorithmNames[] = {
     {SSL_SIGN_MAYO2, "mayo2"},
     {SSL_SIGN_MAYO3, "mayo3"},
     {SSL_SIGN_MAYO5, "mayo5"},
-    {SSL_SIGN_MLDSA44, "mldsa44"},
-    {SSL_SIGN_P256_MLDSA44, "p256_mldsa44"},
-    {SSL_SIGN_MLDSA65, "mldsa65"},
-    {SSL_SIGN_P384_MLDSA65, "p384_mldsa65"},
-    {SSL_SIGN_MLDSA87, "mldsa87"},
-    {SSL_SIGN_P521_MLDSA87, "p521_mldsa87"},
+    {SSL_SIGN_P256_MAYO2, "p256_mayo2"},
+    {SSL_SIGN_P384_MAYO3, "p384_mayo3"},
+    {SSL_SIGN_P521_MAYO5, "p521_mayo5"},
     {SSL_SIGN_SNOVA2454, "snova2454"},
     {SSL_SIGN_SNOVA2454ESK, "snova2454esk"},
     {SSL_SIGN_SNOVA37172, "snova37172"},
@@ -630,6 +655,9 @@ static const SignatureAlgorithmName kSignatureAlgorithmNames[] = {
     {SSL_SIGN_SLHDSASHAKE256S, "slhdsashake256s"},
     {SSL_SIGN_SLHDSASHAKE256F, "slhdsashake256f"},
 ///// OQS_TEMPLATE_FRAGMENT_NAME_SIG_ALG_END
+    {SSL_SIGN_ML_DSA_44, "mldsa44"},
+    {SSL_SIGN_ML_DSA_65, "mldsa65"},
+    {SSL_SIGN_ML_DSA_87, "mldsa87"},
 };
 
 const char *SSL_get_signature_algorithm_name(uint16_t sigalg,
@@ -746,19 +774,20 @@ static bool set_sigalg_prefs(Array<uint16_t> *out, Span<const uint16_t> prefs) {
 int SSL_CREDENTIAL_set1_signing_algorithm_prefs(SSL_CREDENTIAL *cred,
                                                 const uint16_t *prefs,
                                                 size_t num_prefs) {
-  if (!cred->UsesPrivateKey()) {
+  auto *cred_impl = FromOpaque(cred);
+  if (!cred_impl->UsesPrivateKey()) {
     OPENSSL_PUT_ERROR(SSL, ERR_R_SHOULD_NOT_HAVE_BEEN_CALLED);
     return 0;
   }
 
   // Delegated credentials are constrained to a single algorithm, so there is no
   // need to configure this.
-  if (cred->type == SSLCredentialType::kDelegated) {
+  if (cred_impl->type == SSLCredentialType::kDelegated) {
     OPENSSL_PUT_ERROR(SSL, ERR_R_SHOULD_NOT_HAVE_BEEN_CALLED);
     return 0;
   }
 
-  return set_sigalg_prefs(&cred->sigalgs, Span(prefs, num_prefs));
+  return set_sigalg_prefs(&cred_impl->sigalgs, Span(prefs, num_prefs));
 }
 
 int SSL_CTX_set_signing_algorithm_prefs(SSL_CTX *ctx, const uint16_t *prefs,
@@ -806,12 +835,9 @@ static constexpr struct {
     {EVP_PKEY_MAYO2, NID_sha256, SSL_SIGN_MAYO2},
     {EVP_PKEY_MAYO3, NID_sha384, SSL_SIGN_MAYO3},
     {EVP_PKEY_MAYO5, NID_sha512, SSL_SIGN_MAYO5},
-    {EVP_PKEY_MLDSA44, NID_sha256, SSL_SIGN_MLDSA44},
-    {EVP_PKEY_P256_MLDSA44, NID_sha256, SSL_SIGN_P256_MLDSA44},
-    {EVP_PKEY_MLDSA65, NID_sha384, SSL_SIGN_MLDSA65},
-    {EVP_PKEY_P384_MLDSA65, NID_sha384, SSL_SIGN_P384_MLDSA65},
-    {EVP_PKEY_MLDSA87, NID_sha512, SSL_SIGN_MLDSA87},
-    {EVP_PKEY_P521_MLDSA87, NID_sha512, SSL_SIGN_P521_MLDSA87},
+    {EVP_PKEY_P256_MAYO2, NID_sha256, SSL_SIGN_P256_MAYO2},
+    {EVP_PKEY_P384_MAYO3, NID_sha384, SSL_SIGN_P384_MAYO3},
+    {EVP_PKEY_P521_MAYO5, NID_sha512, SSL_SIGN_P521_MAYO5},
     {EVP_PKEY_SNOVA2454, NID_sha256, SSL_SIGN_SNOVA2454},
     {EVP_PKEY_SNOVA2454ESK, NID_sha256, SSL_SIGN_SNOVA2454ESK},
     {EVP_PKEY_SNOVA37172, NID_sha256, SSL_SIGN_SNOVA37172},
@@ -830,6 +856,9 @@ static constexpr struct {
     {EVP_PKEY_SLHDSASHAKE256S, NID_sha512, SSL_SIGN_SLHDSASHAKE256S},
     {EVP_PKEY_SLHDSASHAKE256F, NID_sha512, SSL_SIGN_SLHDSASHAKE256F},
 ///// OQS_TEMPLATE_FRAGMENT_ADD_SIG_ALG_MAPPINGS_END
+    {EVP_PKEY_ML_DSA_44, NID_undef, SSL_SIGN_ML_DSA_44},
+    {EVP_PKEY_ML_DSA_65, NID_undef, SSL_SIGN_ML_DSA_65},
+    {EVP_PKEY_ML_DSA_87, NID_undef, SSL_SIGN_ML_DSA_87},
 };
 
 static bool parse_sigalg_pairs(Array<uint16_t> *out, const int *values,

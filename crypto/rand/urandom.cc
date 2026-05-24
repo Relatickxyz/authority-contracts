@@ -25,15 +25,15 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <linux/random.h>
 #include <stdio.h>
 #include <sys/syscall.h>
 #include <unistd.h>
 
 #include "../internal.h"
-#include "getrandom_fillin.h"
 
 
-#if defined(USE_NR_getrandom)
+using namespace bssl;
 
 #if defined(OPENSSL_MSAN)
 extern "C" {
@@ -58,8 +58,6 @@ static ssize_t boringssl_getrandom(void *buf, size_t buf_len, unsigned flags) {
   return ret;
 }
 
-#endif  // USE_NR_getrandom
-
 // kHaveGetrandom in |urandom_fd| signals that |getrandom| or |getentropy| is
 // available and should be used instead.
 static const int kHaveGetrandom = -3;
@@ -72,8 +70,7 @@ static CRYPTO_once_t rand_once = CRYPTO_ONCE_INIT;
 // init_once initializes the state of this module to values previously
 // requested. This is the only function that modifies |urandom_fd|, which may be
 // read safely after calling the once.
-static void init_once(void) {
-#if defined(USE_NR_getrandom)
+static void init_once() {
   int have_getrandom;
   uint8_t dummy;
   ssize_t getrandom_ret =
@@ -96,7 +93,6 @@ static void init_once(void) {
     urandom_fd = kHaveGetrandom;
     return;
   }
-#endif  // USE_NR_getrandom
 
   // FIPS builds must support getrandom.
 #if defined(BORINGSSL_FIPS)
@@ -117,10 +113,10 @@ static void init_once(void) {
   urandom_fd = fd;
 }
 
-void CRYPTO_init_sysrand(void) { CRYPTO_once(&rand_once, init_once); }
+void bssl::CRYPTO_init_sysrand() { CRYPTO_once(&rand_once, init_once); }
 
 // CRYPTO_sysrand writes |len| bytes of entropy into |out|.
-void CRYPTO_sysrand(uint8_t *out, size_t len) {
+void bssl::CRYPTO_sysrand(uint8_t *out, size_t len) {
   if (len == 0) {
     return;
   }
@@ -134,12 +130,7 @@ void CRYPTO_sysrand(uint8_t *out, size_t len) {
     ssize_t r;
 
     if (urandom_fd == kHaveGetrandom) {
-#if defined(USE_NR_getrandom)
       r = boringssl_getrandom(out, len, 0);
-#else  // USE_NR_getrandom
-      fprintf(stderr, "urandom fd corrupt.\n");
-      abort();
-#endif
     } else {
       do {
         r = read(urandom_fd, out, len);

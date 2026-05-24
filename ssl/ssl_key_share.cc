@@ -609,8 +609,6 @@ class ClassicalWithOQSKeyShare : public SSLKeyShare {
     Array<uint8_t> out_pq_secret;
     ScopedCBB out_pq_ciphertext;
 
-    ScopedCBB out_secret_cbb;
-
     if (!CBB_init(out_classical_public_key.get(), classical_pub_size_) ||
         !classical_kex_->Encap(out_classical_public_key.get(), &out_classical_secret, out_alert, peer_key.subspan(0, classical_pub_size_)) ||
         !CBB_flush(out_classical_public_key.get())) {
@@ -629,13 +627,15 @@ class ClassicalWithOQSKeyShare : public SSLKeyShare {
       return false;
     }
 
-    if (!CBB_init(out_secret_cbb.get(), out_classical_secret.size() + out_pq_secret.size()) ||
-        !CBB_add_bytes(out_secret_cbb.get(), out_classical_secret.data(), out_classical_secret.size()) ||
-        !CBB_add_bytes(out_secret_cbb.get(), out_pq_secret.data(), out_pq_secret.size()) ||
-        !CBBFinishArray(out_secret_cbb.get(), out_secret)) {
+
+    size_t classical_len = out_classical_secret.size();
+    size_t pq_len = out_pq_secret.size();
+    if (!out_secret->InitForOverwrite(classical_len + pq_len)) {
       OPENSSL_PUT_ERROR(SSL, ERR_R_MALLOC_FAILURE);
       return false;
     }
+    OPENSSL_memcpy(out_secret->data(), out_classical_secret.data(), classical_len);
+    OPENSSL_memcpy(out_secret->data() + classical_len, out_pq_secret.data(), pq_len);
 
     return true;
   }
@@ -645,8 +645,6 @@ class ClassicalWithOQSKeyShare : public SSLKeyShare {
     if (!initCheck()) {
         return false;
     }
-
-    ScopedCBB out_secret_cbb;
 
     Array<uint8_t> out_classical_secret;
     Array<uint8_t> out_pq_secret;
@@ -659,12 +657,13 @@ class ClassicalWithOQSKeyShare : public SSLKeyShare {
       return false;
     }
 
-    if (!CBB_init(out_secret_cbb.get(), out_classical_secret.size() + out_pq_secret.size()) ||
-        !CBB_add_bytes(out_secret_cbb.get(), out_classical_secret.data(), out_classical_secret.size()) ||
-        !CBB_add_bytes(out_secret_cbb.get(), out_pq_secret.data(), out_pq_secret.size()) ||
-        !CBBFinishArray(out_secret_cbb.get(), out_secret)) {
+    size_t classical_len = out_classical_secret.size();
+    size_t pq_len = out_pq_secret.size();
+    if (!out_secret->InitForOverwrite(classical_len + pq_len)) {
       return false;
     }
+    OPENSSL_memcpy(out_secret->data(), out_classical_secret.data(), classical_len);
+    OPENSSL_memcpy(out_secret->data() + classical_len, out_pq_secret.data(), pq_len);
 
     return true;
   }
@@ -737,13 +736,8 @@ constexpr NamedGroup kNamedGroups[] = {
     {NID_p384_frodo976aes, SSL_GROUP_P384_FRODO976AES, "p384_frodo976aes", "p384_frodo976aes"},
     {NID_frodo976shake, SSL_GROUP_FRODO976SHAKE, "frodo976shake", "frodo976shake"},
     {NID_p384_frodo976shake, SSL_GROUP_P384_FRODO976SHAKE, "p384_frodo976shake", "p384_frodo976shake"},
-    {NID_p384_mlkem1024, SSL_GROUP_P384_MLKEM1024, "p384_mlkem1024", "p384_mlkem1024"},
-    {NID_p521_mlkem1024, SSL_GROUP_P521_MLKEM1024, "p521_mlkem1024", "p521_mlkem1024"},
     {NID_mlkem512, SSL_GROUP_MLKEM512, "mlkem512", "mlkem512"},
     {NID_p256_mlkem512, SSL_GROUP_P256_MLKEM512, "p256_mlkem512", "p256_mlkem512"},
-    {NID_mlkem768, SSL_GROUP_MLKEM768, "mlkem768", "mlkem768"},
-    {NID_p256_mlkem768, SSL_GROUP_P256_MLKEM768, "p256_mlkem768", "p256_mlkem768"},
-    {NID_p384_mlkem768, SSL_GROUP_P384_MLKEM768, "p384_mlkem768", "p384_mlkem768"},
 ///// OQS_TEMPLATE_FRAGMENT_DEF_NAMEDGROUPS_END
     {NID_X25519, SSL_GROUP_X25519, "X25519", "x25519"},
     {NID_X25519Kyber768Draft00, SSL_GROUP_X25519_KYBER768_DRAFT00,
@@ -764,8 +758,6 @@ Span<const uint16_t> DefaultSupportedGroupIds() {
       SSL_GROUP_X25519,
       SSL_GROUP_SECP256R1,
       SSL_GROUP_SECP384R1,
-///// OQS_TEMPLATE_FRAGMENT_ADD_DEFAULT_KEMS_START
-///// OQS_TEMPLATE_FRAGMENT_ADD_DEFAULT_KEMS_END
   };
   return Span(kDefaultSupportedGroupIds);
 }
@@ -815,20 +807,10 @@ UniquePtr<SSLKeyShare> SSLKeyShare::Create(uint16_t group_id) {
       return MakeUnique<OQSKeyShare>(SSL_GROUP_FRODO976SHAKE, OQS_KEM_alg_frodokem_976_shake);
     case SSL_GROUP_P384_FRODO976SHAKE:
       return MakeUnique<ClassicalWithOQSKeyShare>(SSL_GROUP_P384_FRODO976SHAKE, SSL_GROUP_SECP384R1, OQS_KEM_alg_frodokem_976_shake);
-    case SSL_GROUP_P384_MLKEM1024:
-      return MakeUnique<ClassicalWithOQSKeyShare>(SSL_GROUP_P384_MLKEM1024, SSL_GROUP_SECP384R1, OQS_KEM_alg_ml_kem_1024);
-    case SSL_GROUP_P521_MLKEM1024:
-      return MakeUnique<ClassicalWithOQSKeyShare>(SSL_GROUP_P521_MLKEM1024, SSL_GROUP_SECP521R1, OQS_KEM_alg_ml_kem_1024);
     case SSL_GROUP_MLKEM512:
       return MakeUnique<OQSKeyShare>(SSL_GROUP_MLKEM512, OQS_KEM_alg_ml_kem_512);
     case SSL_GROUP_P256_MLKEM512:
       return MakeUnique<ClassicalWithOQSKeyShare>(SSL_GROUP_P256_MLKEM512, SSL_GROUP_SECP256R1, OQS_KEM_alg_ml_kem_512);
-    case SSL_GROUP_MLKEM768:
-      return MakeUnique<OQSKeyShare>(SSL_GROUP_MLKEM768, OQS_KEM_alg_ml_kem_768);
-    case SSL_GROUP_P256_MLKEM768:
-      return MakeUnique<ClassicalWithOQSKeyShare>(SSL_GROUP_P256_MLKEM768, SSL_GROUP_SECP256R1, OQS_KEM_alg_ml_kem_768);
-    case SSL_GROUP_P384_MLKEM768:
-      return MakeUnique<ClassicalWithOQSKeyShare>(SSL_GROUP_P384_MLKEM768, SSL_GROUP_SECP384R1, OQS_KEM_alg_ml_kem_768);
 ///// OQS_TEMPLATE_FRAGMENT_HANDLE_GROUP_IDS_END
     case SSL_GROUP_X25519:
       return MakeUnique<X25519KeyShare>();

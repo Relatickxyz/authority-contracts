@@ -12,17 +12,18 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include "trust_store.h"
+
 #include <cassert>
 #include <cstring>
 #include <optional>
 
-#include "trust_store.h"
+#include <openssl/base.h>
+#include <openssl/bytestring.h>
+#include <openssl/mem.h>
+#include <openssl/pool.h>
 
 #include "merkle_tree.h"
-#include "openssl/base.h"
-#include "openssl/bytestring.h"
-#include "openssl/mem.h"
-#include "openssl/pool.h"
 #include "parse_certificate.h"
 #include "parsed_certificate.h"
 #include "string_util.h"
@@ -188,7 +189,8 @@ std::optional<CertificateTrust> CertificateTrust::FromDebugString(
 
 MTCAnchor::MTCAnchor(bssl::Span<const uint8_t> log_id,
                      Span<const TrustedSubtree> trusted_subtrees)
-    : trusted_subtrees_(trusted_subtrees.begin(), trusted_subtrees.end()) {
+    : log_id_(log_id.begin(), log_id.end()),
+      trusted_subtrees_(trusted_subtrees.begin(), trusted_subtrees.end()) {
   CreateSyntheticCert(log_id);
 }
 

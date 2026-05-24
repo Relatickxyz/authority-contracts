@@ -84,7 +84,7 @@ class OpenSSLErrStackTracer {
 
 }  // namespace
 
-// Parses an RSA public key or EC public key from SPKI to an EVP_PKEY. Returns
+// Parses an RSA, EC, or ML-DSA public key from SPKI to an EVP_PKEY. Returns
 // true on success.
 //
 // This function only recognizes the "pk-rsa" (rsaEncryption) flavor of RSA
@@ -168,12 +168,9 @@ bool ParsePublicKey(der::Input public_key_spki,
       EVP_pkey_mayo2(),
       EVP_pkey_mayo3(),
       EVP_pkey_mayo5(),
-      EVP_pkey_mldsa44(),
-      EVP_pkey_p256_mldsa44(),
-      EVP_pkey_mldsa65(),
-      EVP_pkey_p384_mldsa65(),
-      EVP_pkey_mldsa87(),
-      EVP_pkey_p521_mldsa87(),
+      EVP_pkey_p256_mayo2(),
+      EVP_pkey_p384_mayo3(),
+      EVP_pkey_p521_mayo5(),
       EVP_pkey_snova2454(),
       EVP_pkey_snova2454esk(),
       EVP_pkey_snova37172(),
@@ -197,6 +194,9 @@ bool ParsePublicKey(der::Input public_key_spki,
       // TODO(davidben): Remove P-521 from here, or let callers configure this.
       // We don't advertise it in TLS.
       EVP_pkey_ec_p521(),
+      EVP_pkey_ml_dsa_44(),
+      EVP_pkey_ml_dsa_65(),
+      EVP_pkey_ml_dsa_87(),
   };
   public_key->reset(EVP_PKEY_from_subject_public_key_info(
       public_key_spki.data(), public_key_spki.size(), algs, std::size(algs)));
@@ -314,35 +314,20 @@ bool VerifySignedData(SignatureAlgorithm algorithm, der::Input signed_data,
       digest = EVP_sha512();
       cache_algorithm_name = "Mayo5";
       break;
-    case SignatureAlgorithm::kMldsa44:
-      expected_pkey_id = EVP_PKEY_MLDSA44;
+    case SignatureAlgorithm::kP256_mayo2:
+      expected_pkey_id = EVP_PKEY_P256_MAYO2;
       digest = EVP_sha256();
-      cache_algorithm_name = "Mldsa44";
+      cache_algorithm_name = "P256_mayo2";
       break;
-    case SignatureAlgorithm::kP256_mldsa44:
-      expected_pkey_id = EVP_PKEY_P256_MLDSA44;
-      digest = EVP_sha256();
-      cache_algorithm_name = "P256_mldsa44";
-      break;
-    case SignatureAlgorithm::kMldsa65:
-      expected_pkey_id = EVP_PKEY_MLDSA65;
+    case SignatureAlgorithm::kP384_mayo3:
+      expected_pkey_id = EVP_PKEY_P384_MAYO3;
       digest = EVP_sha384();
-      cache_algorithm_name = "Mldsa65";
+      cache_algorithm_name = "P384_mayo3";
       break;
-    case SignatureAlgorithm::kP384_mldsa65:
-      expected_pkey_id = EVP_PKEY_P384_MLDSA65;
-      digest = EVP_sha384();
-      cache_algorithm_name = "P384_mldsa65";
-      break;
-    case SignatureAlgorithm::kMldsa87:
-      expected_pkey_id = EVP_PKEY_MLDSA87;
+    case SignatureAlgorithm::kP521_mayo5:
+      expected_pkey_id = EVP_PKEY_P521_MAYO5;
       digest = EVP_sha512();
-      cache_algorithm_name = "Mldsa87";
-      break;
-    case SignatureAlgorithm::kP521_mldsa87:
-      expected_pkey_id = EVP_PKEY_P521_MLDSA87;
-      digest = EVP_sha512();
-      cache_algorithm_name = "P521_mldsa87";
+      cache_algorithm_name = "P521_mayo5";
       break;
     case SignatureAlgorithm::kSnova2454:
       expected_pkey_id = EVP_PKEY_SNOVA2454;
@@ -449,9 +434,23 @@ bool VerifySignedData(SignatureAlgorithm algorithm, der::Input signed_data,
       cache_algorithm_name = "RsaPssSha512";
       is_rsa_pss = true;
       break;
+
     case SignatureAlgorithm::kMtcProofDraftDavidben08:
       // This function can't verify MTC proofs.
       return false;
+
+    case SignatureAlgorithm::kMldsa44:
+      expected_pkey_id = EVP_PKEY_ML_DSA_44;
+      cache_algorithm_name = "Mldsa44";
+      break;
+    case SignatureAlgorithm::kMldsa65:
+      expected_pkey_id = EVP_PKEY_ML_DSA_65;
+      cache_algorithm_name = "Mldsa65";
+      break;
+    case SignatureAlgorithm::kMldsa87:
+      expected_pkey_id = EVP_PKEY_ML_DSA_87;
+      cache_algorithm_name = "Mldsa87";
+      break;
   }
 
   if (expected_pkey_id != EVP_PKEY_id(public_key)) {

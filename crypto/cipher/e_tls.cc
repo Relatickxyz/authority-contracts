@@ -31,6 +31,8 @@
 #include "internal.h"
 
 
+using namespace bssl;
+
 typedef struct {
   EVP_CIPHER_CTX cipher_ctx;
   HMAC_CTX *hmac_ctx;
@@ -100,9 +102,7 @@ static int aead_tls_init(EVP_AEAD_CTX *ctx, const uint8_t *key, size_t key_len,
   return 1;
 }
 
-static size_t aead_tls_tag_len(const EVP_AEAD_CTX *ctx, const size_t in_len,
-                               const size_t extra_in_len) {
-  assert(extra_in_len == 0);
+static size_t aead_tls_tag_len(const EVP_AEAD_CTX *ctx, const size_t in_len) {
   const AEAD_TLS_CTX *tls_ctx = (AEAD_TLS_CTX *)&ctx->state;
   assert(EVP_CIPHER_CTX_mode(&tls_ctx->cipher_ctx) == EVP_CIPH_CBC_MODE);
 
@@ -116,11 +116,10 @@ static size_t aead_tls_tag_len(const EVP_AEAD_CTX *ctx, const size_t in_len,
 }
 
 static int aead_tls_sealv(const EVP_AEAD_CTX *ctx,
-                          bssl::Span<const CRYPTO_IOVEC> iovecs,
-                          uint8_t *out_tag, size_t *out_tag_len,
-                          const size_t max_out_tag_len, const uint8_t *nonce,
-                          const size_t nonce_len,
-                          bssl::Span<const CRYPTO_IVEC> aadvecs) {
+                          Span<const CRYPTO_IOVEC> iovecs,
+                          Span<uint8_t> out_tag, size_t *out_tag_len,
+                          Span<const uint8_t> nonce,
+                          Span<const CRYPTO_IVEC> aadvecs) {
   AEAD_TLS_CTX *tls_ctx = (AEAD_TLS_CTX *)&ctx->state;
 
   if (!tls_ctx->cipher_ctx.encrypt) {
@@ -130,12 +129,12 @@ static int aead_tls_sealv(const EVP_AEAD_CTX *ctx,
   }
 
   size_t in_len = bssl::iovec::TotalLength(iovecs);
-  if (max_out_tag_len < aead_tls_tag_len(ctx, in_len, 0)) {
+  if (out_tag.size() < aead_tls_tag_len(ctx, in_len)) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_BUFFER_TOO_SMALL);
     return 0;
   }
 
-  if (nonce_len != EVP_AEAD_nonce_length(ctx->aead)) {
+  if (nonce.size() != EVP_AEAD_nonce_length(ctx->aead)) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_INVALID_NONCE_SIZE);
     return 0;
   }
@@ -179,7 +178,7 @@ static int aead_tls_sealv(const EVP_AEAD_CTX *ctx,
   assert(EVP_CIPHER_CTX_mode(&tls_ctx->cipher_ctx) == EVP_CIPH_CBC_MODE);
   if (!tls_ctx->implicit_iv &&
       !EVP_EncryptInit_ex(&tls_ctx->cipher_ctx, nullptr, nullptr, nullptr,
-                          nonce)) {
+                          nonce.data())) {
     return 0;
   }
 
@@ -230,15 +229,15 @@ static int aead_tls_sealv(const EVP_AEAD_CTX *ctx,
             }
             assert(buf_len == block_size);
             OPENSSL_memcpy(out + out_len, buf, remaining);
-            OPENSSL_memcpy(out_tag, buf + remaining, early_mac_len);
+            OPENSSL_memcpy(out_tag.data(), buf + remaining, early_mac_len);
             tag_len = early_mac_len;
             return true;
           })) {
     return 0;
   }
 
-  if (!EVP_EncryptUpdate_ex(&tls_ctx->cipher_ctx, out_tag + tag_len, &len,
-                            max_out_tag_len - tag_len, mac + tag_len,
+  if (!EVP_EncryptUpdate_ex(&tls_ctx->cipher_ctx, out_tag.data() + tag_len,
+                            &len, out_tag.size() - tag_len, mac + tag_len,
                             mac_len - tag_len)) {
     return 0;
   }
@@ -248,28 +247,28 @@ static int aead_tls_sealv(const EVP_AEAD_CTX *ctx,
   uint8_t padding[256];
   unsigned padding_len = block_size - ((in_len + mac_len) & (block_size - 1));
   OPENSSL_memset(padding, padding_len - 1, padding_len);
-  if (!EVP_EncryptUpdate_ex(&tls_ctx->cipher_ctx, out_tag + tag_len, &len,
-                            max_out_tag_len - tag_len, padding, padding_len)) {
+  if (!EVP_EncryptUpdate_ex(&tls_ctx->cipher_ctx, out_tag.data() + tag_len,
+                            &len, out_tag.size() - tag_len, padding,
+                            padding_len)) {
     return 0;
   }
   tag_len += len;
 
-  if (!EVP_EncryptFinal_ex2(&tls_ctx->cipher_ctx, out_tag + tag_len, &len,
-                            max_out_tag_len - tag_len)) {
+  if (!EVP_EncryptFinal_ex2(&tls_ctx->cipher_ctx, out_tag.data() + tag_len,
+                            &len, out_tag.size() - tag_len)) {
     return 0;
   }
   assert(len == 0);  // Padding is explicit.
-  assert(tag_len == aead_tls_tag_len(ctx, in_len, 0));
+  assert(tag_len == aead_tls_tag_len(ctx, in_len));
 
   *out_tag_len = tag_len;
   return 1;
 }
 
 static int aead_tls_openv(const EVP_AEAD_CTX *ctx,
-                          bssl::Span<const CRYPTO_IOVEC> iovecs,
-                          size_t *out_total_bytes, const uint8_t *nonce,
-                          size_t nonce_len,
-                          bssl::Span<const CRYPTO_IVEC> aadvecs) {
+                          Span<const CRYPTO_IOVEC> iovecs,
+                          size_t *out_total_bytes, Span<const uint8_t> nonce,
+                          Span<const CRYPTO_IVEC> aadvecs) {
   AEAD_TLS_CTX *tls_ctx = (AEAD_TLS_CTX *)&ctx->state;
 
   if (tls_ctx->cipher_ctx.encrypt) {
@@ -284,7 +283,7 @@ static int aead_tls_openv(const EVP_AEAD_CTX *ctx,
     return 0;
   }
 
-  if (nonce_len != EVP_AEAD_nonce_length(ctx->aead)) {
+  if (nonce.size() != EVP_AEAD_nonce_length(ctx->aead)) {
     OPENSSL_PUT_ERROR(CIPHER, CIPHER_R_INVALID_NONCE_SIZE);
     return 0;
   }
@@ -299,7 +298,7 @@ static int aead_tls_openv(const EVP_AEAD_CTX *ctx,
   assert(EVP_CIPHER_CTX_mode(&tls_ctx->cipher_ctx) == EVP_CIPH_CBC_MODE);
   if (!tls_ctx->implicit_iv &&
       !EVP_DecryptInit_ex(&tls_ctx->cipher_ctx, nullptr, nullptr, nullptr,
-                          nonce)) {
+                          nonce.data())) {
     return 0;
   }
 
@@ -333,14 +332,12 @@ static int aead_tls_openv(const EVP_AEAD_CTX *ctx,
   // Split the decrypted record into |iovecs_without_trailer| and |trailer|,
   // based on the public lower bound of where the plaintext ends. The plaintext
   // is followed by |mac_len| and then at most 256 bytes of padding.
-  bssl::InplaceVector<CRYPTO_IOVEC, CRYPTO_IOVEC_MAX> iovecs_without_trailer;
+  InplaceVector<CRYPTO_IOVEC, CRYPTO_IOVEC_MAX> iovecs_without_trailer;
   iovecs_without_trailer.CopyFrom(iovecs);
   uint8_t trailer_buf[EVP_MAX_MD_SIZE + 256];
   const size_t trailer_len = std::min(in_len, mac_len + 256);
-  std::optional<bssl::Span<const uint8_t>> trailer =
-      bssl::iovec::GetAndRemoveOutSuffix(
-          bssl::Span(trailer_buf).first(trailer_len),
-          bssl::Span(iovecs_without_trailer));
+  std::optional<Span<const uint8_t>> trailer = bssl::iovec::GetAndRemoveOutSuffix(
+      Span(trailer_buf).first(trailer_len), Span(iovecs_without_trailer));
   BSSL_CHECK(trailer.has_value());
 
   // Remove CBC padding. Code from here on is timing-sensitive with respect to
@@ -479,14 +476,10 @@ static const EVP_AEAD aead_aes_128_cbc_sha1_tls = {
     16,                      // nonce len (IV)
     16 + SHA_DIGEST_LENGTH,  // overhead (padding + SHA1)
     SHA_DIGEST_LENGTH,       // max tag length
-    0,                       // seal_scatter_supports_extra_in
 
     nullptr,  // init
     aead_aes_128_cbc_sha1_tls_init,
     aead_tls_cleanup,
-    nullptr,  // open
-    nullptr,  // seal_scatter,
-    nullptr,  // open_gather
     aead_tls_openv,
     aead_tls_sealv,
     nullptr,  // openv_detached
@@ -499,14 +492,10 @@ static const EVP_AEAD aead_aes_128_cbc_sha1_tls_implicit_iv = {
     0,                            // nonce len
     16 + SHA_DIGEST_LENGTH,       // overhead (padding + SHA1)
     SHA_DIGEST_LENGTH,            // max tag length
-    0,                            // seal_scatter_supports_extra_in
 
     nullptr,  // init
     aead_aes_128_cbc_sha1_tls_implicit_iv_init,
     aead_tls_cleanup,
-    nullptr,  // open
-    nullptr,  // seal_scatter,
-    nullptr,  // open_gather
     aead_tls_openv,
     aead_tls_sealv,
     nullptr,          // openv_detached
@@ -519,14 +508,10 @@ static const EVP_AEAD aead_aes_128_cbc_sha256_tls = {
     16,                         // nonce len (IV)
     16 + SHA256_DIGEST_LENGTH,  // overhead (padding + SHA256)
     SHA256_DIGEST_LENGTH,       // max tag length
-    0,                          // seal_scatter_supports_extra_in
 
     nullptr,  // init
     aead_aes_128_cbc_sha256_tls_init,
     aead_tls_cleanup,
-    nullptr,  // open
-    nullptr,  // seal_scatter,
-    nullptr,  // open_gather
     aead_tls_openv,
     aead_tls_sealv,
     nullptr,  // openv_detached
@@ -539,14 +524,10 @@ static const EVP_AEAD aead_aes_256_cbc_sha1_tls = {
     16,                      // nonce len (IV)
     16 + SHA_DIGEST_LENGTH,  // overhead (padding + SHA1)
     SHA_DIGEST_LENGTH,       // max tag length
-    0,                       // seal_scatter_supports_extra_in
 
     nullptr,  // init
     aead_aes_256_cbc_sha1_tls_init,
     aead_tls_cleanup,
-    nullptr,  // open
-    nullptr,  // seal_scatter,
-    nullptr,  // open_gather
     aead_tls_openv,
     aead_tls_sealv,
     nullptr,  // openv_detached
@@ -559,14 +540,10 @@ static const EVP_AEAD aead_aes_256_cbc_sha1_tls_implicit_iv = {
     0,                            // nonce len
     16 + SHA_DIGEST_LENGTH,       // overhead (padding + SHA1)
     SHA_DIGEST_LENGTH,            // max tag length
-    0,                            // seal_scatter_supports_extra_in
 
     nullptr,  // init
     aead_aes_256_cbc_sha1_tls_implicit_iv_init,
     aead_tls_cleanup,
-    nullptr,  // open
-    nullptr,  // seal_scatter,
-    nullptr,  // open_gather
     aead_tls_openv,
     aead_tls_sealv,
     nullptr,          // openv_detached
@@ -579,14 +556,10 @@ static const EVP_AEAD aead_des_ede3_cbc_sha1_tls = {
     8,                       // nonce len (IV)
     8 + SHA_DIGEST_LENGTH,   // overhead (padding + SHA1)
     SHA_DIGEST_LENGTH,       // max tag length
-    0,                       // seal_scatter_supports_extra_in
 
     nullptr,  // init
     aead_des_ede3_cbc_sha1_tls_init,
     aead_tls_cleanup,
-    nullptr,  // open
-    nullptr,  // seal_scatter,
-    nullptr,  // open_gather
     aead_tls_openv,
     aead_tls_sealv,
     nullptr,  // openv_detached
@@ -599,14 +572,10 @@ static const EVP_AEAD aead_des_ede3_cbc_sha1_tls_implicit_iv = {
     0,                           // nonce len
     8 + SHA_DIGEST_LENGTH,       // overhead (padding + SHA1)
     SHA_DIGEST_LENGTH,           // max tag length
-    0,                           // seal_scatter_supports_extra_in
 
     nullptr,  // init
     aead_des_ede3_cbc_sha1_tls_implicit_iv_init,
     aead_tls_cleanup,
-    nullptr,  // open
-    nullptr,  // seal_scatter,
-    nullptr,  // open_gather
     aead_tls_openv,
     aead_tls_sealv,
     nullptr,          // openv_detached
@@ -614,30 +583,30 @@ static const EVP_AEAD aead_des_ede3_cbc_sha1_tls_implicit_iv = {
     aead_tls_tag_len,
 };
 
-const EVP_AEAD *EVP_aead_aes_128_cbc_sha1_tls(void) {
+const EVP_AEAD *EVP_aead_aes_128_cbc_sha1_tls() {
   return &aead_aes_128_cbc_sha1_tls;
 }
 
-const EVP_AEAD *EVP_aead_aes_128_cbc_sha1_tls_implicit_iv(void) {
+const EVP_AEAD *EVP_aead_aes_128_cbc_sha1_tls_implicit_iv() {
   return &aead_aes_128_cbc_sha1_tls_implicit_iv;
 }
 
-const EVP_AEAD *EVP_aead_aes_128_cbc_sha256_tls(void) {
+const EVP_AEAD *EVP_aead_aes_128_cbc_sha256_tls() {
   return &aead_aes_128_cbc_sha256_tls;
 }
 
-const EVP_AEAD *EVP_aead_aes_256_cbc_sha1_tls(void) {
+const EVP_AEAD *EVP_aead_aes_256_cbc_sha1_tls() {
   return &aead_aes_256_cbc_sha1_tls;
 }
 
-const EVP_AEAD *EVP_aead_aes_256_cbc_sha1_tls_implicit_iv(void) {
+const EVP_AEAD *EVP_aead_aes_256_cbc_sha1_tls_implicit_iv() {
   return &aead_aes_256_cbc_sha1_tls_implicit_iv;
 }
 
-const EVP_AEAD *EVP_aead_des_ede3_cbc_sha1_tls(void) {
+const EVP_AEAD *EVP_aead_des_ede3_cbc_sha1_tls() {
   return &aead_des_ede3_cbc_sha1_tls;
 }
 
-const EVP_AEAD *EVP_aead_des_ede3_cbc_sha1_tls_implicit_iv(void) {
+const EVP_AEAD *EVP_aead_des_ede3_cbc_sha1_tls_implicit_iv() {
   return &aead_des_ede3_cbc_sha1_tls_implicit_iv;
 }

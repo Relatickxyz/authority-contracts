@@ -1,4 +1,6 @@
 {%- for sig in config['sigs'] %}
-    &{{ sig['name'] }}_pkey_meth,
+    case EVP_PKEY_{{ sig['name']|upper }}:
+      alg = EVP_pkey_{{ sig['name'] }}();
+      break;
 {%- endfor %}
 
