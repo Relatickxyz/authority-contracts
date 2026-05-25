@@ -6,11 +6,27 @@ import urllib.request
 from tempfile import NamedTemporaryFile
 
 kexs = [
+        'X25519MLKEM768',
+        'mlkem1024',
 ##### OQS_TEMPLATE_FRAGMENT_LIST_KEMS_START
         'bikel3',
         'p384_bikel3',
         'bikel5',
         'p521_bikel5',
+        'efrodo1344aes',
+        'p521_efrodo1344aes',
+        'efrodo1344shake',
+        'p521_efrodo1344shake',
+        'efrodo640aes',
+        'p256_efrodo640aes',
+        'x25519_efrodo640aes',
+        'efrodo640shake',
+        'p256_efrodo640shake',
+        'x25519_efrodo640shake',
+        'efrodo976aes',
+        'p384_efrodo976aes',
+        'efrodo976shake',
+        'p384_efrodo976shake',
         'frodo1344aes',
         'p521_frodo1344aes',
         'frodo1344shake',
@@ -31,8 +47,9 @@ kexs = [
 ]
 
 sigs = [
-        'ecdsap256',
-        'rsa3072',
+        'mldsa44',
+        'mldsa65',
+        'mldsa87',
 ##### OQS_TEMPLATE_FRAGMENT_LIST_ALL_SIGS_START
         'CROSSrsdp128balanced',
         'OV_Ip_pkc',
@@ -85,7 +102,8 @@ errorPorts = []
 for lines in lineMatches:
     cellMatches = cellPattern.findall(lines)
     if len(cellMatches) > 2 and cellMatches[0] in sigs and cellMatches[1] in kexs:
-        if os.system("../build/bssl client -root-certs " + rootCert + " -curves " + cellMatches[1] + " -connect test.openquantumsafe.org:" + cellMatches[2] + " </dev/null\n") != 0:
+        cellMatches[1] = "MLKEM1024" if cellMatches[1] == "mlkem1024" else cellMatches[1]
+        if os.system("../build/bssl client -sigalgs " + cellMatches[0] + " -root-certs " + rootCert + " -min-version tls1.3 -curves " + cellMatches[1] + " -connect test.openquantumsafe.org:" + cellMatches[2] + " </dev/null") != 0:
             errorPorts.append(cellMatches[2])
 
 os.unlink(rootCert)

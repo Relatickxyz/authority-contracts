@@ -5523,57 +5523,99 @@ extern "C" {
 #define SN_p521_bikel5 "p521_bikel5"
 #define NID_p521_bikel5 976
 
+#define SN_efrodo1344aes "efrodo1344aes"
+#define NID_efrodo1344aes 977
+
+#define SN_p521_efrodo1344aes "p521_efrodo1344aes"
+#define NID_p521_efrodo1344aes 978
+
+#define SN_efrodo1344shake "efrodo1344shake"
+#define NID_efrodo1344shake 979
+
+#define SN_p521_efrodo1344shake "p521_efrodo1344shake"
+#define NID_p521_efrodo1344shake 980
+
+#define SN_efrodo640aes "efrodo640aes"
+#define NID_efrodo640aes 981
+
+#define SN_p256_efrodo640aes "p256_efrodo640aes"
+#define NID_p256_efrodo640aes 982
+
+#define SN_x25519_efrodo640aes "x25519_efrodo640aes"
+#define NID_x25519_efrodo640aes 983
+
+#define SN_efrodo640shake "efrodo640shake"
+#define NID_efrodo640shake 984
+
+#define SN_p256_efrodo640shake "p256_efrodo640shake"
+#define NID_p256_efrodo640shake 985
+
+#define SN_x25519_efrodo640shake "x25519_efrodo640shake"
+#define NID_x25519_efrodo640shake 986
+
+#define SN_efrodo976aes "efrodo976aes"
+#define NID_efrodo976aes 987
+
+#define SN_p384_efrodo976aes "p384_efrodo976aes"
+#define NID_p384_efrodo976aes 988
+
+#define SN_efrodo976shake "efrodo976shake"
+#define NID_efrodo976shake 989
+
+#define SN_p384_efrodo976shake "p384_efrodo976shake"
+#define NID_p384_efrodo976shake 990
+
 #define SN_frodo1344aes "frodo1344aes"
-#define NID_frodo1344aes 977
+#define NID_frodo1344aes 991
 
 #define SN_p521_frodo1344aes "p521_frodo1344aes"
-#define NID_p521_frodo1344aes 978
+#define NID_p521_frodo1344aes 992
 
 #define SN_frodo1344shake "frodo1344shake"
-#define NID_frodo1344shake 979
+#define NID_frodo1344shake 993
 
 #define SN_p521_frodo1344shake "p521_frodo1344shake"
-#define NID_p521_frodo1344shake 980
+#define NID_p521_frodo1344shake 994
 
 #define SN_frodo640aes "frodo640aes"
-#define NID_frodo640aes 981
+#define NID_frodo640aes 995
 
 #define SN_p256_frodo640aes "p256_frodo640aes"
-#define NID_p256_frodo640aes 982
+#define NID_p256_frodo640aes 996
 
 #define SN_x25519_frodo640aes "x25519_frodo640aes"
-#define NID_x25519_frodo640aes 983
+#define NID_x25519_frodo640aes 997
 
 #define SN_frodo640shake "frodo640shake"
-#define NID_frodo640shake 984
+#define NID_frodo640shake 998
 
 #define SN_p256_frodo640shake "p256_frodo640shake"
-#define NID_p256_frodo640shake 985
+#define NID_p256_frodo640shake 999
 
 #define SN_x25519_frodo640shake "x25519_frodo640shake"
-#define NID_x25519_frodo640shake 986
+#define NID_x25519_frodo640shake 1000
 
 #define SN_frodo976aes "frodo976aes"
-#define NID_frodo976aes 987
+#define NID_frodo976aes 1001
 
 #define SN_p384_frodo976aes "p384_frodo976aes"
-#define NID_p384_frodo976aes 988
+#define NID_p384_frodo976aes 1002
 
 #define SN_frodo976shake "frodo976shake"
-#define NID_frodo976shake 989
+#define NID_frodo976shake 1003
 
 #define SN_p384_frodo976shake "p384_frodo976shake"
-#define NID_p384_frodo976shake 990
+#define NID_p384_frodo976shake 1004
 
 #define SN_mlkem512 "mlkem512"
-#define NID_mlkem512 991
+#define NID_mlkem512 1005
 
 #define SN_p256_mlkem512 "p256_mlkem512"
-#define NID_p256_mlkem512 992
+#define NID_p256_mlkem512 1006
 
 #define SN_CROSSrsdp128balanced "CROSSrsdp128balanced"
 #define LN_CROSSrsdp128balanced "CROSSrsdp128balanced"
-#define NID_CROSSrsdp128balanced 993
+#define NID_CROSSrsdp128balanced 1007
 #define OBJ_CROSSrsdp128balanced \
   1L, 3L, 6L, 1L, 4L, 1L, 62245L, 2L, 1L, 1L, 2L, 2L
 #define OBJ_ENC_CROSSrsdp128balanced \
@@ -5581,198 +5623,198 @@ extern "C" {
 
 #define SN_OV_Ip_pkc "OV_Ip_pkc"
 #define LN_OV_Ip_pkc "OV_Ip_pkc"
-#define NID_OV_Ip_pkc 994
+#define NID_OV_Ip_pkc 1008
 #define OBJ_OV_Ip_pkc 1L, 3L, 9999L, 9L, 6L, 1L
 #define OBJ_ENC_OV_Ip_pkc 0x2b, 0xce, 0x0f, 0x09, 0x06, 0x01
 
 #define SN_OV_Ip_pkc_skc "OV_Ip_pkc_skc"
 #define LN_OV_Ip_pkc_skc "OV_Ip_pkc_skc"
-#define NID_OV_Ip_pkc_skc 995
+#define NID_OV_Ip_pkc_skc 1009
 #define OBJ_OV_Ip_pkc_skc 1L, 3L, 9999L, 9L, 10L, 1L
 #define OBJ_ENC_OV_Ip_pkc_skc 0x2b, 0xce, 0x0f, 0x09, 0x0a, 0x01
 
 #define SN_falcon1024 "falcon1024"
 #define LN_falcon1024 "falcon1024"
-#define NID_falcon1024 996
+#define NID_falcon1024 1010
 #define OBJ_falcon1024 1L, 3L, 9999L, 3L, 14L
 #define OBJ_ENC_falcon1024 0x2b, 0xce, 0x0f, 0x03, 0x0e
 
 #define SN_falcon512 "falcon512"
 #define LN_falcon512 "falcon512"
-#define NID_falcon512 997
+#define NID_falcon512 1011
 #define OBJ_falcon512 1L, 3L, 9999L, 3L, 11L
 #define OBJ_ENC_falcon512 0x2b, 0xce, 0x0f, 0x03, 0x0b
 
 #define SN_rsa3072_falcon512 "rsa3072_falcon512"
 #define LN_rsa3072_falcon512 "rsa3072_falcon512"
-#define NID_rsa3072_falcon512 998
+#define NID_rsa3072_falcon512 1012
 #define OBJ_rsa3072_falcon512 1L, 3L, 9999L, 3L, 13L
 #define OBJ_ENC_rsa3072_falcon512 0x2b, 0xce, 0x0f, 0x03, 0x0d
 
 #define SN_falconpadded1024 "falconpadded1024"
 #define LN_falconpadded1024 "falconpadded1024"
-#define NID_falconpadded1024 999
+#define NID_falconpadded1024 1013
 #define OBJ_falconpadded1024 1L, 3L, 9999L, 3L, 19L
 #define OBJ_ENC_falconpadded1024 0x2b, 0xce, 0x0f, 0x03, 0x13
 
 #define SN_falconpadded512 "falconpadded512"
 #define LN_falconpadded512 "falconpadded512"
-#define NID_falconpadded512 1000
+#define NID_falconpadded512 1014
 #define OBJ_falconpadded512 1L, 3L, 9999L, 3L, 16L
 #define OBJ_ENC_falconpadded512 0x2b, 0xce, 0x0f, 0x03, 0x10
 
 #define SN_mayo1 "mayo1"
 #define LN_mayo1 "mayo1"
-#define NID_mayo1 1001
+#define NID_mayo1 1015
 #define OBJ_mayo1 1L, 3L, 9999L, 8L, 1L, 3L
 #define OBJ_ENC_mayo1 0x2b, 0xce, 0x0f, 0x08, 0x01, 0x03
 
 #define SN_mayo2 "mayo2"
 #define LN_mayo2 "mayo2"
-#define NID_mayo2 1002
+#define NID_mayo2 1016
 #define OBJ_mayo2 1L, 3L, 9999L, 8L, 2L, 3L
 #define OBJ_ENC_mayo2 0x2b, 0xce, 0x0f, 0x08, 0x02, 0x03
 
 #define SN_mayo3 "mayo3"
 #define LN_mayo3 "mayo3"
-#define NID_mayo3 1003
+#define NID_mayo3 1017
 #define OBJ_mayo3 1L, 3L, 9999L, 8L, 3L, 3L
 #define OBJ_ENC_mayo3 0x2b, 0xce, 0x0f, 0x08, 0x03, 0x03
 
 #define SN_mayo5 "mayo5"
 #define LN_mayo5 "mayo5"
-#define NID_mayo5 1004
+#define NID_mayo5 1018
 #define OBJ_mayo5 1L, 3L, 9999L, 8L, 5L, 3L
 #define OBJ_ENC_mayo5 0x2b, 0xce, 0x0f, 0x08, 0x05, 0x03
 
 #define SN_p256_mayo2 "p256_mayo2"
 #define LN_p256_mayo2 "p256_mayo2"
-#define NID_p256_mayo2 1005
+#define NID_p256_mayo2 1019
 #define OBJ_p256_mayo2 1L, 3L, 9999L, 8L, 2L, 4L
 #define OBJ_ENC_p256_mayo2 0x2b, 0xce, 0x0f, 0x08, 0x02, 0x04
 
 #define SN_p384_mayo3 "p384_mayo3"
 #define LN_p384_mayo3 "p384_mayo3"
-#define NID_p384_mayo3 1006
+#define NID_p384_mayo3 1020
 #define OBJ_p384_mayo3 1L, 3L, 9999L, 8L, 3L, 4L
 #define OBJ_ENC_p384_mayo3 0x2b, 0xce, 0x0f, 0x08, 0x03, 0x04
 
 #define SN_p521_mayo5 "p521_mayo5"
 #define LN_p521_mayo5 "p521_mayo5"
-#define NID_p521_mayo5 1007
+#define NID_p521_mayo5 1021
 #define OBJ_p521_mayo5 1L, 3L, 9999L, 8L, 5L, 4L
 #define OBJ_ENC_p521_mayo5 0x2b, 0xce, 0x0f, 0x08, 0x05, 0x04
 
 #define SN_snova2454 "snova2454"
 #define LN_snova2454 "snova2454"
-#define NID_snova2454 1008
+#define NID_snova2454 1022
 #define OBJ_snova2454 1L, 3L, 9999L, 10L, 1L, 1L
 #define OBJ_ENC_snova2454 0x2b, 0xce, 0x0f, 0x0a, 0x01, 0x01
 
 #define SN_snova2454esk "snova2454esk"
 #define LN_snova2454esk "snova2454esk"
-#define NID_snova2454esk 1009
+#define NID_snova2454esk 1023
 #define OBJ_snova2454esk 1L, 3L, 9999L, 10L, 3L, 1L
 #define OBJ_ENC_snova2454esk 0x2b, 0xce, 0x0f, 0x0a, 0x03, 0x01
 
 #define SN_snova37172 "snova37172"
 #define LN_snova37172 "snova37172"
-#define NID_snova37172 1010
+#define NID_snova37172 1024
 #define OBJ_snova37172 1L, 3L, 9999L, 10L, 5L, 1L
 #define OBJ_ENC_snova37172 0x2b, 0xce, 0x0f, 0x0a, 0x05, 0x01
 
 #define SN_snova2455 "snova2455"
 #define LN_snova2455 "snova2455"
-#define NID_snova2455 1011
+#define NID_snova2455 1025
 #define OBJ_snova2455 1L, 3L, 9999L, 10L, 10L, 1L
 #define OBJ_ENC_snova2455 0x2b, 0xce, 0x0f, 0x0a, 0x0a, 0x01
 
 #define SN_snova2965 "snova2965"
 #define LN_snova2965 "snova2965"
-#define NID_snova2965 1012
+#define NID_snova2965 1026
 #define OBJ_snova2965 1L, 3L, 9999L, 10L, 12L, 1L
 #define OBJ_ENC_snova2965 0x2b, 0xce, 0x0f, 0x0a, 0x0c, 0x01
 
 #define SN_slhdsasha2128s "slhdsasha2128s"
 #define LN_slhdsasha2128s "slhdsasha2128s"
-#define NID_slhdsasha2128s 1013
+#define NID_slhdsasha2128s 1027
 #define OBJ_slhdsasha2128s 2L, 16L, 840L, 1L, 101L, 3L, 4L, 3L, 20L
 #define OBJ_ENC_slhdsasha2128s \
   0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x14
 
 #define SN_slhdsasha2128f "slhdsasha2128f"
 #define LN_slhdsasha2128f "slhdsasha2128f"
-#define NID_slhdsasha2128f 1014
+#define NID_slhdsasha2128f 1028
 #define OBJ_slhdsasha2128f 2L, 16L, 840L, 1L, 101L, 3L, 4L, 3L, 21L
 #define OBJ_ENC_slhdsasha2128f \
   0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x15
 
 #define SN_slhdsasha2192s "slhdsasha2192s"
 #define LN_slhdsasha2192s "slhdsasha2192s"
-#define NID_slhdsasha2192s 1015
+#define NID_slhdsasha2192s 1029
 #define OBJ_slhdsasha2192s 2L, 16L, 840L, 1L, 101L, 3L, 4L, 3L, 22L
 #define OBJ_ENC_slhdsasha2192s \
   0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x16
 
 #define SN_slhdsasha2192f "slhdsasha2192f"
 #define LN_slhdsasha2192f "slhdsasha2192f"
-#define NID_slhdsasha2192f 1016
+#define NID_slhdsasha2192f 1030
 #define OBJ_slhdsasha2192f 2L, 16L, 840L, 1L, 101L, 3L, 4L, 3L, 23L
 #define OBJ_ENC_slhdsasha2192f \
   0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x17
 
 #define SN_slhdsasha2256s "slhdsasha2256s"
 #define LN_slhdsasha2256s "slhdsasha2256s"
-#define NID_slhdsasha2256s 1017
+#define NID_slhdsasha2256s 1031
 #define OBJ_slhdsasha2256s 2L, 16L, 840L, 1L, 101L, 3L, 4L, 3L, 24L
 #define OBJ_ENC_slhdsasha2256s \
   0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x18
 
 #define SN_slhdsasha2256f "slhdsasha2256f"
 #define LN_slhdsasha2256f "slhdsasha2256f"
-#define NID_slhdsasha2256f 1018
+#define NID_slhdsasha2256f 1032
 #define OBJ_slhdsasha2256f 2L, 16L, 840L, 1L, 101L, 3L, 4L, 3L, 25L
 #define OBJ_ENC_slhdsasha2256f \
   0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x19
 
 #define SN_slhdsashake128s "slhdsashake128s"
 #define LN_slhdsashake128s "slhdsashake128s"
-#define NID_slhdsashake128s 1019
+#define NID_slhdsashake128s 1033
 #define OBJ_slhdsashake128s 2L, 16L, 840L, 1L, 101L, 3L, 4L, 3L, 26L
 #define OBJ_ENC_slhdsashake128s \
   0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x1a
 
 #define SN_slhdsashake128f "slhdsashake128f"
 #define LN_slhdsashake128f "slhdsashake128f"
-#define NID_slhdsashake128f 1020
+#define NID_slhdsashake128f 1034
 #define OBJ_slhdsashake128f 2L, 16L, 840L, 1L, 101L, 3L, 4L, 3L, 27L
 #define OBJ_ENC_slhdsashake128f \
   0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x1b
 
 #define SN_slhdsashake192s "slhdsashake192s"
 #define LN_slhdsashake192s "slhdsashake192s"
-#define NID_slhdsashake192s 1021
+#define NID_slhdsashake192s 1035
 #define OBJ_slhdsashake192s 2L, 16L, 840L, 1L, 101L, 3L, 4L, 3L, 28L
 #define OBJ_ENC_slhdsashake192s \
   0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x1c
 
 #define SN_slhdsashake192f "slhdsashake192f"
 #define LN_slhdsashake192f "slhdsashake192f"
-#define NID_slhdsashake192f 1022
+#define NID_slhdsashake192f 1036
 #define OBJ_slhdsashake192f 2L, 16L, 840L, 1L, 101L, 3L, 4L, 3L, 29L
 #define OBJ_ENC_slhdsashake192f \
   0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x1d
 
 #define SN_slhdsashake256s "slhdsashake256s"
 #define LN_slhdsashake256s "slhdsashake256s"
-#define NID_slhdsashake256s 1023
+#define NID_slhdsashake256s 1037
 #define OBJ_slhdsashake256s 2L, 16L, 840L, 1L, 101L, 3L, 4L, 3L, 30L
 #define OBJ_ENC_slhdsashake256s \
   0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x1e
 
 #define SN_slhdsashake256f "slhdsashake256f"
 #define LN_slhdsashake256f "slhdsashake256f"
-#define NID_slhdsashake256f 1024
+#define NID_slhdsashake256f 1038
 #define OBJ_slhdsashake256f 2L, 16L, 840L, 1L, 101L, 3L, 4L, 3L, 31L
 #define OBJ_ENC_slhdsashake256f \
   0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03, 0x1f

@@ -70,8 +70,8 @@ This fork makes available `X25519MLKEM768` and `MLKEM1024` using the original cr
 
 <!--- OQS_TEMPLATE_FRAGMENT_LIST_KEXS_START -->
 - **BIKE**: `bikel3`, `p384_bikel3`, `bikel5`, `p521_bikel5`
-- **FrodoKEM**: `frodo1344aes`, `p521_frodo1344aes`, `frodo1344shake`, `p521_frodo1344shake`, `frodo640aes`, `p256_frodo640aes`, `x25519_frodo640aes`, `frodo640shake`, `p256_frodo640shake`, `x25519_frodo640shake`, `frodo976aes`, `p384_frodo976aes`, `frodo976shake`, `p384_frodo976shake`
-- **ML-KEM**: `p384_mlkem1024`, `p521_mlkem1024`, `mlkem512`, `p256_mlkem512`, `mlkem768`, `p256_mlkem768`, `p384_mlkem768`
+- **FrodoKEM**: `efrodo1344aes`, `p521_efrodo1344aes`, `efrodo1344shake`, `p521_efrodo1344shake`, `efrodo640aes`, `p256_efrodo640aes`, `x25519_efrodo640aes`, `efrodo640shake`, `p256_efrodo640shake`, `x25519_efrodo640shake`, `efrodo976aes`, `p384_efrodo976aes`, `efrodo976shake`, `p384_efrodo976shake`, `frodo1344aes`, `p521_frodo1344aes`, `frodo1344shake`, `p521_frodo1344shake`, `frodo640aes`, `p256_frodo640aes`, `x25519_frodo640aes`, `frodo640shake`, `p256_frodo640shake`, `x25519_frodo640shake`, `frodo976aes`, `p384_frodo976aes`, `frodo976shake`, `p384_frodo976shake`
+- **ML-KEM**: `mlkem512`, `p256_mlkem512`
 <!--- OQS_TEMPLATE_FRAGMENT_LIST_KEXS_END -->
 
 Note that although Google has a prototype for `mlkem768`, it will not run if it's not enabled in liboqs. Be aware that hybrid algorithms utlizing `X448` are not supported. If those are needed for a project please use [OQS-provider](https://github.com/open-quantum-safe/oqs-provider) which supports them out of the box, or implement them and create a pull request, or [create an issue](https://github.com/open-quantum-safe/boringssl/issues).
@@ -80,13 +80,12 @@ Note that algorithms marked with a dagger (†) have large stack usage and may c
 
 #### Signatures
 
-The following quantum-safe digital signature algorithms from liboqs are supported (assuming they have been enabled in liboqs):
+`mldsa` variants (incl. `44`, `65`, `87`) are supported via native Google BoringSSL code. The following quantum-safe digital signature algorithms from liboqs are supported (assuming they have been enabled in liboqs):
 
 <!--- OQS_TEMPLATE_FRAGMENT_LIST_SIGS_START -->
 - **CROSS**: `CROSSrsdp128balanced`
 - **Falcon**: `falcon1024`, `falcon512`, `rsa3072_falcon512`, `falconpadded1024`, `falconpadded512`
-- **MAYO**: `mayo1`, `mayo2`, `mayo3`, `mayo5`
-- **ML-DSA**: `mldsa44`, `p256_mldsa44`, `mldsa65`, `p384_mldsa65`, `mldsa87`, `p521_mldsa87`
+- **MAYO**: `mayo1`, `mayo2`, `mayo3`, `mayo5`, `p256_mayo2`, `p384_mayo3`, `p521_mayo5`
 - **SLH-DSA**: `slhdsasha2128s`, `slhdsasha2128f`, `slhdsasha2192s`, `slhdsasha2192f`, `slhdsasha2256s`, `slhdsasha2256f`, `slhdsashake128s`, `slhdsashake128f`, `slhdsashake192s`, `slhdsashake192f`, `slhdsashake256s`, `slhdsashake256f`
 - **SNOVA**: `snova2454`, `snova2454esk`, `snova37172`, `snova2455`, `snova2965`
 - **UOV**: `OV_Ip_pkc`, `OV_Ip_pkc_skc`
@@ -163,7 +162,7 @@ where `<SIG>` is one of the quantum-safe or hybrid signature algorithms listed i
 In another terminal window, you can run a TLS client requesting one of the supported key-exchange algorithms:
 
 ```
-./bssl client -curves <KEX> -connect localhost:4433
+./bssl client -min-version tls1.3 -curves <KEX> -connect localhost:4433
 ```
 
 where `<KEX>` is one of the quantum-safe or hybrid key exchange algorithms listed in the [Supported Algorithms](#supported-algorithms) section above.

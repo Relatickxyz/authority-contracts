@@ -119,6 +119,34 @@ static bool is_post_quantum_group(uint16_t id) {
       return true;
     case SSL_GROUP_P521_BIKEL5:
       return true;
+    case SSL_GROUP_EFRODO1344AES:
+      return true;
+    case SSL_GROUP_P521_EFRODO1344AES:
+      return true;
+    case SSL_GROUP_EFRODO1344SHAKE:
+      return true;
+    case SSL_GROUP_P521_EFRODO1344SHAKE:
+      return true;
+    case SSL_GROUP_EFRODO640AES:
+      return true;
+    case SSL_GROUP_P256_EFRODO640AES:
+      return true;
+    case SSL_GROUP_X25519_EFRODO640AES:
+      return true;
+    case SSL_GROUP_EFRODO640SHAKE:
+      return true;
+    case SSL_GROUP_P256_EFRODO640SHAKE:
+      return true;
+    case SSL_GROUP_X25519_EFRODO640SHAKE:
+      return true;
+    case SSL_GROUP_EFRODO976AES:
+      return true;
+    case SSL_GROUP_P384_EFRODO976AES:
+      return true;
+    case SSL_GROUP_EFRODO976SHAKE:
+      return true;
+    case SSL_GROUP_P384_EFRODO976SHAKE:
+      return true;
     case SSL_GROUP_FRODO1344AES:
       return true;
     case SSL_GROUP_P521_FRODO1344AES:
@@ -263,6 +291,20 @@ static const uint16_t kAllSupportedGroups[] = {
     SSL_GROUP_BIKEL3,
     SSL_GROUP_P521_BIKEL5,
     SSL_GROUP_BIKEL5,
+    SSL_GROUP_P521_EFRODO1344AES,
+    SSL_GROUP_EFRODO1344AES,
+    SSL_GROUP_P521_EFRODO1344SHAKE,
+    SSL_GROUP_EFRODO1344SHAKE,
+    SSL_GROUP_P256_EFRODO640AES,
+    SSL_GROUP_X25519_EFRODO640AES,
+    SSL_GROUP_EFRODO640AES,
+    SSL_GROUP_P256_EFRODO640SHAKE,
+    SSL_GROUP_X25519_EFRODO640SHAKE,
+    SSL_GROUP_EFRODO640SHAKE,
+    SSL_GROUP_P384_EFRODO976AES,
+    SSL_GROUP_EFRODO976AES,
+    SSL_GROUP_P384_EFRODO976SHAKE,
+    SSL_GROUP_EFRODO976SHAKE,
     SSL_GROUP_P521_FRODO1344AES,
     SSL_GROUP_FRODO1344AES,
     SSL_GROUP_P521_FRODO1344SHAKE,
@@ -373,9 +415,6 @@ bool tls1_check_group_id(const SSL_HANDSHAKE *hs, uint16_t group_id) {
 // algorithms for verifying.
 static const uint16_t kVerifySignatureAlgorithms[] = {
     // List our preferred algorithms first.
-    SSL_SIGN_ML_DSA_44,
-    SSL_SIGN_ML_DSA_65,
-    SSL_SIGN_ML_DSA_87,
 ///// OQS_TEMPLATE_FRAGMENT_LIST_VERIFY_SIG_ALGS_START
     SSL_SIGN_CROSSRSDP128BALANCED,
     SSL_SIGN_OV_IP_PKC,

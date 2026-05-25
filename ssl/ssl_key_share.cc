@@ -722,6 +722,20 @@ constexpr NamedGroup kNamedGroups[] = {
     {NID_p384_bikel3, SSL_GROUP_P384_BIKEL3, "p384_bikel3", "p384_bikel3"},
     {NID_bikel5, SSL_GROUP_BIKEL5, "bikel5", "bikel5"},
     {NID_p521_bikel5, SSL_GROUP_P521_BIKEL5, "p521_bikel5", "p521_bikel5"},
+    {NID_efrodo1344aes, SSL_GROUP_EFRODO1344AES, "efrodo1344aes", "efrodo1344aes"},
+    {NID_p521_efrodo1344aes, SSL_GROUP_P521_EFRODO1344AES, "p521_efrodo1344aes", "p521_efrodo1344aes"},
+    {NID_efrodo1344shake, SSL_GROUP_EFRODO1344SHAKE, "efrodo1344shake", "efrodo1344shake"},
+    {NID_p521_efrodo1344shake, SSL_GROUP_P521_EFRODO1344SHAKE, "p521_efrodo1344shake", "p521_efrodo1344shake"},
+    {NID_efrodo640aes, SSL_GROUP_EFRODO640AES, "efrodo640aes", "efrodo640aes"},
+    {NID_p256_efrodo640aes, SSL_GROUP_P256_EFRODO640AES, "p256_efrodo640aes", "p256_efrodo640aes"},
+    {NID_x25519_efrodo640aes, SSL_GROUP_X25519_EFRODO640AES, "x25519_efrodo640aes", "x25519_efrodo640aes"},
+    {NID_efrodo640shake, SSL_GROUP_EFRODO640SHAKE, "efrodo640shake", "efrodo640shake"},
+    {NID_p256_efrodo640shake, SSL_GROUP_P256_EFRODO640SHAKE, "p256_efrodo640shake", "p256_efrodo640shake"},
+    {NID_x25519_efrodo640shake, SSL_GROUP_X25519_EFRODO640SHAKE, "x25519_efrodo640shake", "x25519_efrodo640shake"},
+    {NID_efrodo976aes, SSL_GROUP_EFRODO976AES, "efrodo976aes", "efrodo976aes"},
+    {NID_p384_efrodo976aes, SSL_GROUP_P384_EFRODO976AES, "p384_efrodo976aes", "p384_efrodo976aes"},
+    {NID_efrodo976shake, SSL_GROUP_EFRODO976SHAKE, "efrodo976shake", "efrodo976shake"},
+    {NID_p384_efrodo976shake, SSL_GROUP_P384_EFRODO976SHAKE, "p384_efrodo976shake", "p384_efrodo976shake"},
     {NID_frodo1344aes, SSL_GROUP_FRODO1344AES, "frodo1344aes", "frodo1344aes"},
     {NID_p521_frodo1344aes, SSL_GROUP_P521_FRODO1344AES, "p521_frodo1344aes", "p521_frodo1344aes"},
     {NID_frodo1344shake, SSL_GROUP_FRODO1344SHAKE, "frodo1344shake", "frodo1344shake"},
@@ -779,6 +793,34 @@ UniquePtr<SSLKeyShare> SSLKeyShare::Create(uint16_t group_id) {
       return MakeUnique<OQSKeyShare>(SSL_GROUP_BIKEL5, OQS_KEM_alg_bike_l5);
     case SSL_GROUP_P521_BIKEL5:
       return MakeUnique<ClassicalWithOQSKeyShare>(SSL_GROUP_P521_BIKEL5, SSL_GROUP_SECP521R1, OQS_KEM_alg_bike_l5);
+    case SSL_GROUP_EFRODO1344AES:
+      return MakeUnique<OQSKeyShare>(SSL_GROUP_EFRODO1344AES, OQS_KEM_alg_efrodokem_1344_aes);
+    case SSL_GROUP_P521_EFRODO1344AES:
+      return MakeUnique<ClassicalWithOQSKeyShare>(SSL_GROUP_P521_EFRODO1344AES, SSL_GROUP_SECP521R1, OQS_KEM_alg_efrodokem_1344_aes);
+    case SSL_GROUP_EFRODO1344SHAKE:
+      return MakeUnique<OQSKeyShare>(SSL_GROUP_EFRODO1344SHAKE, OQS_KEM_alg_efrodokem_1344_shake);
+    case SSL_GROUP_P521_EFRODO1344SHAKE:
+      return MakeUnique<ClassicalWithOQSKeyShare>(SSL_GROUP_P521_EFRODO1344SHAKE, SSL_GROUP_SECP521R1, OQS_KEM_alg_efrodokem_1344_shake);
+    case SSL_GROUP_EFRODO640AES:
+      return MakeUnique<OQSKeyShare>(SSL_GROUP_EFRODO640AES, OQS_KEM_alg_efrodokem_640_aes);
+    case SSL_GROUP_P256_EFRODO640AES:
+      return MakeUnique<ClassicalWithOQSKeyShare>(SSL_GROUP_P256_EFRODO640AES, SSL_GROUP_SECP256R1, OQS_KEM_alg_efrodokem_640_aes);
+    case SSL_GROUP_X25519_EFRODO640AES:
+      return MakeUnique<ClassicalWithOQSKeyShare>(SSL_GROUP_X25519_EFRODO640AES, SSL_GROUP_X25519, OQS_KEM_alg_efrodokem_640_aes);
+    case SSL_GROUP_EFRODO640SHAKE:
+      return MakeUnique<OQSKeyShare>(SSL_GROUP_EFRODO640SHAKE, OQS_KEM_alg_efrodokem_640_shake);
+    case SSL_GROUP_P256_EFRODO640SHAKE:
+      return MakeUnique<ClassicalWithOQSKeyShare>(SSL_GROUP_P256_EFRODO640SHAKE, SSL_GROUP_SECP256R1, OQS_KEM_alg_efrodokem_640_shake);
+    case SSL_GROUP_X25519_EFRODO640SHAKE:
+      return MakeUnique<ClassicalWithOQSKeyShare>(SSL_GROUP_X25519_EFRODO640SHAKE, SSL_GROUP_X25519, OQS_KEM_alg_efrodokem_640_shake);
+    case SSL_GROUP_EFRODO976AES:
+      return MakeUnique<OQSKeyShare>(SSL_GROUP_EFRODO976AES, OQS_KEM_alg_efrodokem_976_aes);
+    case SSL_GROUP_P384_EFRODO976AES:
+      return MakeUnique<ClassicalWithOQSKeyShare>(SSL_GROUP_P384_EFRODO976AES, SSL_GROUP_SECP384R1, OQS_KEM_alg_efrodokem_976_aes);
+    case SSL_GROUP_EFRODO976SHAKE:
+      return MakeUnique<OQSKeyShare>(SSL_GROUP_EFRODO976SHAKE, OQS_KEM_alg_efrodokem_976_shake);
+    case SSL_GROUP_P384_EFRODO976SHAKE:
+      return MakeUnique<ClassicalWithOQSKeyShare>(SSL_GROUP_P384_EFRODO976SHAKE, SSL_GROUP_SECP384R1, OQS_KEM_alg_efrodokem_976_shake);
     case SSL_GROUP_FRODO1344AES:
       return MakeUnique<OQSKeyShare>(SSL_GROUP_FRODO1344AES, OQS_KEM_alg_frodokem_1344_aes);
     case SSL_GROUP_P521_FRODO1344AES:

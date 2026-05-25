@@ -20,25 +20,25 @@ kems:
   oqs_meth: OQS_KEM_alg_bike_l5
   use_as_default_with: p521
 - family: FrodoKEM
-  name: frodo1344aes
+  name: efrodo1344aes
   nid: '0xfe0c'
   mix_with:
   - name: p521
     mix_nid: '0xfe0d'
     nid: SSL_GROUP_SECP521R1
-  oqs_meth: OQS_KEM_alg_frodokem_1344_aes
+  oqs_meth: OQS_KEM_alg_efrodokem_1344_aes
   use_as_default_with: p521
 - family: FrodoKEM
-  name: frodo1344shake
+  name: efrodo1344shake
   nid: '0xfe0e'
   mix_with:
   - name: p521
     mix_nid: '0xfe0f'
     nid: SSL_GROUP_SECP521R1
-  oqs_meth: OQS_KEM_alg_frodokem_1344_shake
+  oqs_meth: OQS_KEM_alg_efrodokem_1344_shake
   use_as_default_with: p521
 - family: FrodoKEM
-  name: frodo640aes
+  name: efrodo640aes
   nid: '0xfe00'
   mix_with:
   - name: p256
@@ -47,10 +47,10 @@ kems:
   - name: x25519
     mix_nid: '0xfe02'
     nid: SSL_GROUP_X25519
-  oqs_meth: OQS_KEM_alg_frodokem_640_aes
+  oqs_meth: OQS_KEM_alg_efrodokem_640_aes
   use_as_default_with: x25519
 - family: FrodoKEM
-  name: frodo640shake
+  name: efrodo640shake
   nid: '0xfe03'
   mix_with:
   - name: p256
@@ -59,23 +59,83 @@ kems:
   - name: x25519
     mix_nid: '0xfe05'
     nid: SSL_GROUP_X25519
-  oqs_meth: OQS_KEM_alg_frodokem_640_shake
+  oqs_meth: OQS_KEM_alg_efrodokem_640_shake
   use_as_default_with: x25519
 - family: FrodoKEM
-  name: frodo976aes
+  name: efrodo976aes
   nid: '0xfe06'
   mix_with:
   - name: p384
     mix_nid: '0xfe07'
     nid: SSL_GROUP_SECP384R1
-  oqs_meth: OQS_KEM_alg_frodokem_976_aes
+  oqs_meth: OQS_KEM_alg_efrodokem_976_aes
   use_as_default_with: p384
 - family: FrodoKEM
-  name: frodo976shake
+  name: efrodo976shake
   nid: '0xfe09'
   mix_with:
   - name: p384
     mix_nid: '0xfe0a'
+    nid: SSL_GROUP_SECP384R1
+  oqs_meth: OQS_KEM_alg_efrodokem_976_shake
+  use_as_default_with: p384
+- family: FrodoKEM
+  name: frodo1344aes
+  nid: '0xfe2f'
+  mix_with:
+  - name: p521
+    mix_nid: '0xfe30'
+    nid: SSL_GROUP_SECP521R1
+  oqs_meth: OQS_KEM_alg_frodokem_1344_aes
+  use_as_default_with: p521
+- family: FrodoKEM
+  name: frodo1344shake
+  nid: '0xfe31'
+  mix_with:
+  - name: p521
+    mix_nid: '0xfe32'
+    nid: SSL_GROUP_SECP521R1
+  oqs_meth: OQS_KEM_alg_frodokem_1344_shake
+  use_as_default_with: p521
+- family: FrodoKEM
+  name: frodo640aes
+  nid: '0xfe23'
+  mix_with:
+  - name: p256
+    mix_nid: '0xfe24'
+    nid: SSL_GROUP_SECP256R1
+  - name: x25519
+    mix_nid: '0xfe25'
+    nid: SSL_GROUP_X25519
+  oqs_meth: OQS_KEM_alg_frodokem_640_aes
+  use_as_default_with: x25519
+- family: FrodoKEM
+  name: frodo640shake
+  nid: '0xfe26'
+  mix_with:
+  - name: p256
+    mix_nid: '0xfe27'
+    nid: SSL_GROUP_SECP256R1
+  - name: x25519
+    mix_nid: '0xfe28'
+    nid: SSL_GROUP_X25519
+  oqs_meth: OQS_KEM_alg_frodokem_640_shake
+  use_as_default_with: x25519
+- family: FrodoKEM
+  name: frodo976aes
+  nid: '0xfe29'
+  mix_with:
+  - name: p384
+    mix_nid: '0xfe2a'
+    nid: SSL_GROUP_SECP384R1
+  oqs_meth: OQS_KEM_alg_frodokem_976_aes
+  use_as_default_with: p384
+- family: FrodoKEM
+  name: frodo976shake
+  nid: '0xfe2c'
+  mix_with:
+  - name: p384
+    mix_nid: '0xfe2d'
     nid: SSL_GROUP_SECP384R1
   oqs_meth: OQS_KEM_alg_frodokem_976_shake
   use_as_default_with: p384

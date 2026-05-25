@@ -557,6 +557,50 @@ static const CurveTest kCurveTests[] = {
         },
     },
     {
+        "efrodo1344aes:p521_efrodo1344aes",
+        {
+            SSL_GROUP_EFRODO1344AES,
+            SSL_GROUP_P521_EFRODO1344AES,
+        },
+    },
+    {
+        "efrodo1344shake:p521_efrodo1344shake",
+        {
+            SSL_GROUP_EFRODO1344SHAKE,
+            SSL_GROUP_P521_EFRODO1344SHAKE,
+        },
+    },
+    {
+        "efrodo640aes:p256_efrodo640aes:x25519_efrodo640aes",
+        {
+            SSL_GROUP_EFRODO640AES,
+            SSL_GROUP_P256_EFRODO640AES,
+            SSL_GROUP_X25519_EFRODO640AES,
+        },
+    },
+    {
+        "efrodo640shake:p256_efrodo640shake:x25519_efrodo640shake",
+        {
+            SSL_GROUP_EFRODO640SHAKE,
+            SSL_GROUP_P256_EFRODO640SHAKE,
+            SSL_GROUP_X25519_EFRODO640SHAKE,
+        },
+    },
+    {
+        "efrodo976aes:p384_efrodo976aes",
+        {
+            SSL_GROUP_EFRODO976AES,
+            SSL_GROUP_P384_EFRODO976AES,
+        },
+    },
+    {
+        "efrodo976shake:p384_efrodo976shake",
+        {
+            SSL_GROUP_EFRODO976SHAKE,
+            SSL_GROUP_P384_EFRODO976SHAKE,
+        },
+    },
+    {
         "frodo1344aes:p521_frodo1344aes",
         {
             SSL_GROUP_FRODO1344AES,
@@ -9571,6 +9615,20 @@ static const TLSGroup kOQSGroups[] = {
     {NID_p384_bikel3, SSL_GROUP_P384_BIKEL3},
     {NID_bikel5, SSL_GROUP_BIKEL5},
     {NID_p521_bikel5, SSL_GROUP_P521_BIKEL5},
+    {NID_efrodo1344aes, SSL_GROUP_EFRODO1344AES},
+    {NID_p521_efrodo1344aes, SSL_GROUP_P521_EFRODO1344AES},
+    {NID_efrodo1344shake, SSL_GROUP_EFRODO1344SHAKE},
+    {NID_p521_efrodo1344shake, SSL_GROUP_P521_EFRODO1344SHAKE},
+    {NID_efrodo640aes, SSL_GROUP_EFRODO640AES},
+    {NID_p256_efrodo640aes, SSL_GROUP_P256_EFRODO640AES},
+    {NID_x25519_efrodo640aes, SSL_GROUP_X25519_EFRODO640AES},
+    {NID_efrodo640shake, SSL_GROUP_EFRODO640SHAKE},
+    {NID_p256_efrodo640shake, SSL_GROUP_P256_EFRODO640SHAKE},
+    {NID_x25519_efrodo640shake, SSL_GROUP_X25519_EFRODO640SHAKE},
+    {NID_efrodo976aes, SSL_GROUP_EFRODO976AES},
+    {NID_p384_efrodo976aes, SSL_GROUP_P384_EFRODO976AES},
+    {NID_efrodo976shake, SSL_GROUP_EFRODO976SHAKE},
+    {NID_p384_efrodo976shake, SSL_GROUP_P384_EFRODO976SHAKE},
     {NID_frodo1344aes, SSL_GROUP_FRODO1344AES},
     {NID_p521_frodo1344aes, SSL_GROUP_P521_FRODO1344AES},
     {NID_frodo1344shake, SSL_GROUP_FRODO1344SHAKE},

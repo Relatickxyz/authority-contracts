@@ -2587,6 +2587,12 @@ bssl::UniquePtr<SSL> TestConfig::NewSSL(
 ///// OQS_TEMPLATE_FRAGMENT_LIST_PQ_CURVEIDS_START
         NID_bikel3, NID_p384_bikel3,
         NID_bikel5, NID_p521_bikel5,
+        NID_efrodo1344aes, NID_p521_efrodo1344aes,
+        NID_efrodo1344shake, NID_p521_efrodo1344shake,
+        NID_efrodo640aes, NID_p256_efrodo640aes, NID_x25519_efrodo640aes,
+        NID_efrodo640shake, NID_p256_efrodo640shake, NID_x25519_efrodo640shake,
+        NID_efrodo976aes, NID_p384_efrodo976aes,
+        NID_efrodo976shake, NID_p384_efrodo976shake,
         NID_frodo1344aes, NID_p521_frodo1344aes,
         NID_frodo1344shake, NID_p521_frodo1344shake,
         NID_frodo640aes, NID_p256_frodo640aes, NID_x25519_frodo640aes,

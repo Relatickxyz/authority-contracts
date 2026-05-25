@@ -8,13 +8,25 @@ import subprocess
 import time
 
 kexs = [
-        'prime256v1',
-        'x25519',
 ##### OQS_TEMPLATE_FRAGMENT_LIST_ALL_KEMS_START
         'bikel3',
         'p384_bikel3',
         'bikel5',
         'p521_bikel5',
+        'efrodo1344aes',
+        'p521_efrodo1344aes',
+        'efrodo1344shake',
+        'p521_efrodo1344shake',
+        'efrodo640aes',
+        'p256_efrodo640aes',
+        'x25519_efrodo640aes',
+        'efrodo640shake',
+        'p256_efrodo640shake',
+        'x25519_efrodo640shake',
+        'efrodo976aes',
+        'p384_efrodo976aes',
+        'efrodo976shake',
+        'p384_efrodo976shake',
         'frodo1344aes',
         'p521_frodo1344aes',
         'frodo1344shake',
@@ -35,7 +47,6 @@ kexs = [
 ]
 
 sigs = [
-        'prime256v1',
 ##### OQS_TEMPLATE_FRAGMENT_LIST_ALL_SIGS_START
         'CROSSrsdp128balanced',
         'OV_Ip_pkc',
@@ -89,6 +100,7 @@ def try_handshake(bssl):
     # Try to connect to it with the client
     client = subprocess.run([bssl, 'client',
                                    '-connect', 'localhost:26150',
+                                   '-min-version', 'tls1.3',
                                    '-curves', random_kex],
                              stdout=subprocess.PIPE,
                              stderr=subprocess.STDOUT,
