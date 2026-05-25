@@ -60,12 +60,9 @@ static const nid_triple kTriples[] = {
     {NID_mayo2, NID_sha256, NID_mayo2},
     {NID_mayo3, NID_sha384, NID_mayo3},
     {NID_mayo5, NID_sha512, NID_mayo5},
-    {NID_mldsa44, NID_sha256, NID_mldsa44},
-    {NID_p256_mldsa44, NID_sha256, NID_p256_mldsa44},
-    {NID_mldsa65, NID_sha384, NID_mldsa65},
-    {NID_p384_mldsa65, NID_sha384, NID_p384_mldsa65},
-    {NID_mldsa87, NID_sha512, NID_mldsa87},
-    {NID_p521_mldsa87, NID_sha512, NID_p521_mldsa87},
+    {NID_p256_mayo2, NID_sha256, NID_p256_mayo2},
+    {NID_p384_mayo3, NID_sha384, NID_p384_mayo3},
+    {NID_p521_mayo5, NID_sha512, NID_p521_mayo5},
     {NID_snova2454, NID_sha256, NID_snova2454},
     {NID_snova2454esk, NID_sha256, NID_snova2454esk},
     {NID_snova37172, NID_sha256, NID_snova37172},
@@ -84,6 +81,9 @@ static const nid_triple kTriples[] = {
     {NID_slhdsashake256s, NID_sha512, NID_slhdsashake256s},
     {NID_slhdsashake256f, NID_sha512, NID_slhdsashake256f},
 ///// OQS_TEMPLATE_FRAGMENT_DEFINE_NID_TRIPLES_END
+    {NID_ML_DSA_44, NID_undef, NID_ML_DSA_44},
+    {NID_ML_DSA_65, NID_undef, NID_ML_DSA_65},
+    {NID_ML_DSA_87, NID_undef, NID_ML_DSA_87},
 };
 
 int OBJ_find_sigid_algs(int sign_nid, int *out_digest_nid, int *out_pkey_nid) {

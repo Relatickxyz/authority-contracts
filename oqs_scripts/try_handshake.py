@@ -8,13 +8,25 @@ import subprocess
 import time
 
 kexs = [
-        'prime256v1',
-        'x25519',
 ##### OQS_TEMPLATE_FRAGMENT_LIST_ALL_KEMS_START
         'bikel3',
         'p384_bikel3',
         'bikel5',
         'p521_bikel5',
+        'efrodo1344aes',
+        'p521_efrodo1344aes',
+        'efrodo1344shake',
+        'p521_efrodo1344shake',
+        'efrodo640aes',
+        'p256_efrodo640aes',
+        'x25519_efrodo640aes',
+        'efrodo640shake',
+        'p256_efrodo640shake',
+        'x25519_efrodo640shake',
+        'efrodo976aes',
+        'p384_efrodo976aes',
+        'efrodo976shake',
+        'p384_efrodo976shake',
         'frodo1344aes',
         'p521_frodo1344aes',
         'frodo1344shake',
@@ -29,18 +41,12 @@ kexs = [
         'p384_frodo976aes',
         'frodo976shake',
         'p384_frodo976shake',
-        'p384_mlkem1024',
-        'p521_mlkem1024',
         'mlkem512',
         'p256_mlkem512',
-        'mlkem768',
-        'p256_mlkem768',
-        'p384_mlkem768',
 ##### OQS_TEMPLATE_FRAGMENT_LIST_ALL_KEMS_END
 ]
 
 sigs = [
-        'prime256v1',
 ##### OQS_TEMPLATE_FRAGMENT_LIST_ALL_SIGS_START
         'CROSSrsdp128balanced',
         'OV_Ip_pkc',
@@ -54,12 +60,9 @@ sigs = [
         'mayo2',
         'mayo3',
         'mayo5',
-        'mldsa44',
-        'p256_mldsa44',
-        'mldsa65',
-        'p384_mldsa65',
-        'mldsa87',
-        'p521_mldsa87',
+        'p256_mayo2',
+        'p384_mayo3',
+        'p521_mayo5',
         'snova2454',
         'snova2454esk',
         'snova37172',
@@ -97,6 +100,7 @@ def try_handshake(bssl):
     # Try to connect to it with the client
     client = subprocess.run([bssl, 'client',
                                    '-connect', 'localhost:26150',
+                                   '-min-version', 'tls1.3',
                                    '-curves', random_kex],
                              stdout=subprocess.PIPE,
                              stderr=subprocess.STDOUT,

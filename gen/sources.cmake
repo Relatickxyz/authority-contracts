@@ -69,7 +69,6 @@ set(
   crypto/fipsmodule/ec/ec_montgomery.cc.inc
   crypto/fipsmodule/ec/felem.cc.inc
   crypto/fipsmodule/ec/oct.cc.inc
-  crypto/fipsmodule/ec/p224-64.cc.inc
   crypto/fipsmodule/ec/p256-nistz.cc.inc
   crypto/fipsmodule/ec/p256.cc.inc
   crypto/fipsmodule/ec/scalar.cc.inc
@@ -404,16 +403,18 @@ set(
   crypto/evp/evp.cc
   crypto/evp/evp_asn1.cc
   crypto/evp/evp_ctx.cc
+  crypto/evp/evp_kem.cc
   crypto/evp/p_dh.cc
   crypto/evp/p_dsa.cc
   crypto/evp/p_ec.cc
   crypto/evp/p_ed25519.cc
   crypto/evp/p_hkdf.cc
   crypto/evp/p_mldsa.cc
+  crypto/evp/p_mlkem.cc
   crypto/evp/p_oqs.cc
-  crypto/evp/p_oqs_asn1.cc
   crypto/evp/p_rsa.cc
   crypto/evp/p_x25519.cc
+  crypto/evp/p_xwing.cc
   crypto/evp/pbkdf.cc
   crypto/evp/print.cc
   crypto/evp/scrypt.cc
@@ -614,6 +615,7 @@ set(
   include/openssl/opensslconf.h
   include/openssl/opensslv.h
   include/openssl/ossl_typ.h
+  include/openssl/params.h
   include/openssl/pem.h
   include/openssl/pkcs12.h
   include/openssl/pkcs7.h
@@ -621,6 +623,7 @@ set(
   include/openssl/poly1305.h
   include/openssl/pool.h
   include/openssl/posix_time.h
+  include/openssl/prefix_symbols.h
   include/openssl/rand.h
   include/openssl/rc4.h
   include/openssl/ripemd.h
@@ -636,6 +639,7 @@ set(
   include/openssl/target.h
   include/openssl/thread.h
   include/openssl/time.h
+  include/openssl/tls_prf.h
   include/openssl/trust_token.h
   include/openssl/type_check.h
   include/openssl/x509.h
@@ -648,6 +652,7 @@ set(
 set(
   CRYPTO_INTERNAL_HEADERS
 
+  crypto/armv8_feature_parsing.h
   crypto/asn1/internal.h
   crypto/bcm_support.h
   crypto/bio/internal.h
@@ -698,17 +703,21 @@ set(
   crypto/md5/internal.h
   crypto/mem_internal.h
   crypto/obj/obj_dat.h
+  crypto/params_internal.h
   crypto/pem/internal.h
   crypto/pkcs7/internal.h
   crypto/pkcs8/internal.h
   crypto/poly1305/internal.h
   crypto/pool/internal.h
-  crypto/rand/getrandom_fillin.h
   crypto/rand/internal.h
   crypto/rsa/internal.h
   crypto/spake2plus/internal.h
   crypto/trust_token/internal.h
   crypto/x509/internal.h
+  gen/boringssl_prefix_symbols_internal_x86_64_win_asm.inc
+  gen/boringssl_prefix_symbols_internal_x86_win_asm.inc
+  include/openssl/prefix_symbols_internal_S.h
+  include/openssl/prefix_symbols_internal_c.h
   third_party/fiat/bedrock_unverified_bareminimum.c.inc
   third_party/fiat/bedrock_unverified_platform.c.inc
   third_party/fiat/curve25519_32.h
@@ -844,6 +853,11 @@ set(
   crypto/x509/x509_time_test.cc
   crypto/xwing/xwing_test.cc
   third_party/fiat/bedrock_platform_test.cc
+)
+
+set(
+  CRYPTO_TEST_INTERNAL_HEADERS
+
   third_party/fiat/bedrock_polyfill_platform.c.inc
 )
 
@@ -853,6 +867,7 @@ set(
   crypto/blake2/blake2b256_tests.txt
   crypto/cipher/test/aes_128_cbc_sha1_tls_implicit_iv_tests.txt
   crypto/cipher/test/aes_128_cbc_sha1_tls_tests.txt
+  crypto/cipher/test/aes_128_cbc_sha256_tls_tests.txt
   crypto/cipher/test/aes_128_ccm_bluetooth_8_tests.txt
   crypto/cipher/test/aes_128_ccm_bluetooth_tests.txt
   crypto/cipher/test/aes_128_ccm_matter_tests.txt
@@ -891,9 +906,11 @@ set(
   crypto/evp/test/ed25519_tests.txt
   crypto/evp/test/evp_tests.txt
   crypto/evp/test/mldsa_tests.txt
+  crypto/evp/test/mlkem_tests.txt
   crypto/evp/test/rsa_tests.txt
   crypto/evp/test/scrypt_tests.txt
   crypto/evp/test/x25519_tests.txt
+  crypto/evp/test/xwing_tests.txt
   crypto/fipsmodule/aes/aes_tests.txt
   crypto/fipsmodule/bn/test/exp_tests.txt
   crypto/fipsmodule/bn/test/gcd_tests.txt
@@ -919,6 +936,7 @@ set(
   crypto/fipsmodule/rand/ctrdrbg_vectors.txt
   crypto/hmac/hmac_tests.txt
   crypto/hpke/hpke_test_vectors.txt
+  crypto/hpke/hpke_test_vectors_pq.txt
   crypto/kyber/kyber_tests.txt
   crypto/mldsa/mldsa_nist_keygen_44_tests.txt
   crypto/mldsa/mldsa_nist_keygen_65_tests.txt
@@ -939,10 +957,12 @@ set(
   crypto/pkcs7/test/nss.p7c
   crypto/pkcs7/test/openssl_crl.p7c
   crypto/pkcs7/test/sign_cert.pem
+  crypto/pkcs7/test/sign_cert2.pem
   crypto/pkcs7/test/sign_key.pem
   crypto/pkcs7/test/sign_sha1.p7s
   crypto/pkcs7/test/sign_sha1_key_id.p7s
   crypto/pkcs7/test/sign_sha256.p7s
+  crypto/pkcs7/test/sign_sha256_cert2.p7s
   crypto/pkcs7/test/sign_sha256_key_id.p7s
   crypto/pkcs7/test/windows.p7c
   crypto/pkcs8/test/bad1.p12
@@ -960,6 +980,10 @@ set(
   crypto/pkcs8/test/unicode_password.p12
   crypto/pkcs8/test/windows.p12
   crypto/poly1305/poly1305_tests.txt
+  crypto/rsa/test/rsa16384.pem
+  crypto/rsa/test/rsa16384pub.pem
+  crypto/rsa/test/rsa16385.pem
+  crypto/rsa/test/rsa16385pub.pem
   crypto/rsa/test/rsa511.pem
   crypto/rsa/test/rsa511pub.pem
   crypto/rsa/test/rsa512.pem
@@ -1312,9 +1336,9 @@ set(
   oqs/include/oqs/sig_falcon.h
   oqs/include/oqs/sig_mayo.h
   oqs/include/oqs/sig_ml_dsa.h
+  oqs/include/oqs/sig_mqom.h
   oqs/include/oqs/sig_slh_dsa.h
   oqs/include/oqs/sig_snova.h
-  oqs/include/oqs/sig_sphincs.h
   oqs/include/oqs/sig_stfl.h
   oqs/include/oqs/sig_uov.h
 )
@@ -2235,6 +2259,7 @@ set(
   pki/testdata/ocsp_unittest/bad_ocsp_type.pem
   pki/testdata/ocsp_unittest/bad_signature.pem
   pki/testdata/ocsp_unittest/bad_status.pem
+  pki/testdata/ocsp_unittest/future_response.pem
   pki/testdata/ocsp_unittest/good_response.pem
   pki/testdata/ocsp_unittest/good_response_next_update.pem
   pki/testdata/ocsp_unittest/good_response_sha256.pem
@@ -2244,20 +2269,27 @@ set(
   pki/testdata/ocsp_unittest/has_extension.pem
   pki/testdata/ocsp_unittest/has_single_extension.pem
   pki/testdata/ocsp_unittest/has_version.pem
+  pki/testdata/ocsp_unittest/invalid_response.pem
+  pki/testdata/ocsp_unittest/invalid_response_data.pem
   pki/testdata/ocsp_unittest/malformed_request.pem
   pki/testdata/ocsp_unittest/missing_response.pem
   pki/testdata/ocsp_unittest/multiple_response.pem
+  pki/testdata/ocsp_unittest/multiple_response_good_revoked.pem
   pki/testdata/ocsp_unittest/no_response.pem
   pki/testdata/ocsp_unittest/ocsp_extra_certs.pem
   pki/testdata/ocsp_unittest/ocsp_sign_bad_indirect.pem
   pki/testdata/ocsp_unittest/ocsp_sign_direct.pem
   pki/testdata/ocsp_unittest/ocsp_sign_indirect.pem
   pki/testdata/ocsp_unittest/ocsp_sign_indirect_missing.pem
+  pki/testdata/ocsp_unittest/old_response.pem
   pki/testdata/ocsp_unittest/other_response.pem
+  pki/testdata/ocsp_unittest/produced_early_response.pem
+  pki/testdata/ocsp_unittest/produced_late_response.pem
   pki/testdata/ocsp_unittest/responder_id.pem
   pki/testdata/ocsp_unittest/responder_name.pem
   pki/testdata/ocsp_unittest/revoke_response.pem
   pki/testdata/ocsp_unittest/revoke_response_reason.pem
+  pki/testdata/ocsp_unittest/stale_response.pem
   pki/testdata/ocsp_unittest/unknown_response.pem
   pki/testdata/parse_certificate_unittest/authority_key_identifier/empty_sequence.pem
   pki/testdata/parse_certificate_unittest/authority_key_identifier/extra_contents_after_extension_sequence.pem
@@ -2873,6 +2905,12 @@ set(
   pki/testdata/verify_signed_data_unittest/ecdsa-secp384r1-sha256-corrupted-data.pem
   pki/testdata/verify_signed_data_unittest/ecdsa-secp384r1-sha256.pem
   pki/testdata/verify_signed_data_unittest/ecdsa-using-rsa-key.pem
+  pki/testdata/verify_signed_data_unittest/mldsa-44-spki-params-null.pem
+  pki/testdata/verify_signed_data_unittest/mldsa-44.pem
+  pki/testdata/verify_signed_data_unittest/mldsa-65-spki-params-null.pem
+  pki/testdata/verify_signed_data_unittest/mldsa-65.pem
+  pki/testdata/verify_signed_data_unittest/mldsa-87-spki-params-null.pem
+  pki/testdata/verify_signed_data_unittest/mldsa-87.pem
   pki/testdata/verify_signed_data_unittest/rsa-pkcs1-sha1-bad-key-der-length.pem
   pki/testdata/verify_signed_data_unittest/rsa-pkcs1-sha1-bad-key-der-null.pem
   pki/testdata/verify_signed_data_unittest/rsa-pkcs1-sha1-key-params-absent.pem
@@ -2897,10 +2935,14 @@ set(
   pki/testdata/verify_unittest/lencr-root-dst-x3.der
   pki/testdata/verify_unittest/lencr-root-x1-cross-signed.der
   pki/testdata/verify_unittest/lencr-root-x1.der
+  pki/testdata/verify_unittest/mldsa-intermediate.pem
+  pki/testdata/verify_unittest/mldsa-leaf.pem
+  pki/testdata/verify_unittest/mldsa-root.pem
   pki/testdata/verify_unittest/mozilla_roots.der
   pki/testdata/verify_unittest/mtc-leaf-b.pem
   pki/testdata/verify_unittest/mtc-leaf-bitflip.pem
   pki/testdata/verify_unittest/mtc-leaf-c.pem
+  pki/testdata/verify_unittest/mtc-leaf-unused-bit.pem
   pki/testdata/verify_unittest/mtc-leaf.pem
   pki/testdata/verify_unittest/self-issued.pem
 )
@@ -2926,18 +2968,41 @@ set(
   rust/bssl-crypto/src/mem.rs
   rust/bssl-crypto/src/mldsa.rs
   rust/bssl-crypto/src/mlkem.rs
+  rust/bssl-crypto/src/pkcs8.rs
   rust/bssl-crypto/src/rand.rs
   rust/bssl-crypto/src/rsa.rs
   rust/bssl-crypto/src/scoped.rs
   rust/bssl-crypto/src/slhdsa.rs
   rust/bssl-crypto/src/test_helpers.rs
+  rust/bssl-crypto/src/tls12_prf.rs
   rust/bssl-crypto/src/x25519.rs
+)
+
+set(
+  RUST_BSSL_MACROS_SOURCES
+
+  rust/bssl-macros/src/lib.rs
 )
 
 set(
   RUST_BSSL_SYS_SOURCES
 
   rust/bssl-sys/src/lib.rs
+)
+
+set(
+  RUST_BSSL_X509_SOURCES
+
+  rust/bssl-x509/src/certificates.rs
+  rust/bssl-x509/src/errors.rs
+  rust/bssl-x509/src/ffi.rs
+  rust/bssl-x509/src/keys.rs
+  rust/bssl-x509/src/lib.rs
+  rust/bssl-x509/src/oids.rs
+  rust/bssl-x509/src/params.rs
+  rust/bssl-x509/src/store.rs
+  rust/bssl-x509/src/tests.rs
+  rust/bssl-x509/src/verify.rs
 )
 
 set(

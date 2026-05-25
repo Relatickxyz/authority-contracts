@@ -14,11 +14,14 @@
 
 #include "trust_store_in_memory.h"
 
-#include <gtest/gtest.h>
 #include <memory>
 #include <vector>
+
+#include <gtest/gtest.h>
+
+#include <openssl/span.h>
+
 #include "merkle_tree.h"
-#include "openssl/span.h"
 #include "test_helpers.h"
 #include "trust_store.h"
 
@@ -158,6 +161,7 @@ TEST_F(TrustStoreInMemoryTest, MTCAnchors) {
   std::shared_ptr<MTCAnchor> valid_anchor =
       std::make_shared<MTCAnchor>(kValidLogId, MakeSpan(valid_subtrees));
   EXPECT_TRUE(valid_anchor->IsValid());
+  EXPECT_EQ(valid_anchor->log_id(), kValidLogId);
   EXPECT_TRUE(in_memory.AddMTCTrustAnchor(valid_anchor));
 
   {

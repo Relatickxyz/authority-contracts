@@ -23,6 +23,8 @@
 #include "internal.h"
 
 
+using namespace bssl;
+
 // TODO(crbug.com/42290422): Rewrite this logic to recognize signature
 // algorithms without pulling in the OID table. We can enumerate every supported
 // signature algorithm into a small enum and convert them to/from |EVP_PKEY_CTX|
@@ -38,7 +40,7 @@ static int x509_digest_nid_ok(const int digest_nid) {
   return 1;
 }
 
-int x509_digest_sign_algorithm(EVP_MD_CTX *ctx, X509_ALGOR *algor) {
+int bssl::x509_digest_sign_algorithm(EVP_MD_CTX *ctx, X509_ALGOR *algor) {
   EVP_PKEY *pkey = EVP_PKEY_CTX_get0_pkey(ctx->pctx);
   if (pkey == nullptr) {
     OPENSSL_PUT_ERROR(ASN1, ASN1_R_CONTEXT_NOT_INITIALISED);
@@ -57,48 +59,122 @@ int x509_digest_sign_algorithm(EVP_MD_CTX *ctx, X509_ALGOR *algor) {
     }
   }
 
-  int pkey_id = EVP_PKEY_id(pkey);
-  if (pkey_id == EVP_PKEY_ED25519 ||
+  // Check for signing algorithms with an internal hash.
+  ASN1_OBJECT *algo_obj = nullptr;
+  switch (EVP_PKEY_id(pkey)) {
+    case EVP_PKEY_ED25519:
+      algo_obj = OBJ_nid2obj(NID_ED25519);
+      break;
 ///// OQS_TEMPLATE_FRAGMENT_CHECK_PKEY_ID_START
-      pkey_id == EVP_PKEY_CROSSRSDP128BALANCED ||
-      pkey_id == EVP_PKEY_OV_IP_PKC ||
-      pkey_id == EVP_PKEY_OV_IP_PKC_SKC ||
-      pkey_id == EVP_PKEY_FALCON1024 ||
-      pkey_id == EVP_PKEY_FALCON512 ||
-      pkey_id == EVP_PKEY_RSA3072_FALCON512 ||
-      pkey_id == EVP_PKEY_FALCONPADDED1024 ||
-      pkey_id == EVP_PKEY_FALCONPADDED512 ||
-      pkey_id == EVP_PKEY_MAYO1 ||
-      pkey_id == EVP_PKEY_MAYO2 ||
-      pkey_id == EVP_PKEY_MAYO3 ||
-      pkey_id == EVP_PKEY_MAYO5 ||
-      pkey_id == EVP_PKEY_MLDSA44 ||
-      pkey_id == EVP_PKEY_P256_MLDSA44 ||
-      pkey_id == EVP_PKEY_MLDSA65 ||
-      pkey_id == EVP_PKEY_P384_MLDSA65 ||
-      pkey_id == EVP_PKEY_MLDSA87 ||
-      pkey_id == EVP_PKEY_P521_MLDSA87 ||
-      pkey_id == EVP_PKEY_SNOVA2454 ||
-      pkey_id == EVP_PKEY_SNOVA2454ESK ||
-      pkey_id == EVP_PKEY_SNOVA37172 ||
-      pkey_id == EVP_PKEY_SNOVA2455 ||
-      pkey_id == EVP_PKEY_SNOVA2965 ||
-      pkey_id == EVP_PKEY_SLHDSASHA2128S ||
-      pkey_id == EVP_PKEY_SLHDSASHA2128F ||
-      pkey_id == EVP_PKEY_SLHDSASHA2192S ||
-      pkey_id == EVP_PKEY_SLHDSASHA2192F ||
-      pkey_id == EVP_PKEY_SLHDSASHA2256S ||
-      pkey_id == EVP_PKEY_SLHDSASHA2256F ||
-      pkey_id == EVP_PKEY_SLHDSASHAKE128S ||
-      pkey_id == EVP_PKEY_SLHDSASHAKE128F ||
-      pkey_id == EVP_PKEY_SLHDSASHAKE192S ||
-      pkey_id == EVP_PKEY_SLHDSASHAKE192F ||
-      pkey_id == EVP_PKEY_SLHDSASHAKE256S ||
-      pkey_id == EVP_PKEY_SLHDSASHAKE256F
+    case EVP_PKEY_CROSSRSDP128BALANCED:
+      algo_obj = OBJ_nid2obj(NID_CROSSrsdp128balanced);
+      break;
+    case EVP_PKEY_OV_IP_PKC:
+      algo_obj = OBJ_nid2obj(NID_OV_Ip_pkc);
+      break;
+    case EVP_PKEY_OV_IP_PKC_SKC:
+      algo_obj = OBJ_nid2obj(NID_OV_Ip_pkc_skc);
+      break;
+    case EVP_PKEY_FALCON1024:
+      algo_obj = OBJ_nid2obj(NID_falcon1024);
+      break;
+    case EVP_PKEY_FALCON512:
+      algo_obj = OBJ_nid2obj(NID_falcon512);
+      break;
+    case EVP_PKEY_RSA3072_FALCON512:
+      algo_obj = OBJ_nid2obj(NID_rsa3072_falcon512);
+      break;
+    case EVP_PKEY_FALCONPADDED1024:
+      algo_obj = OBJ_nid2obj(NID_falconpadded1024);
+      break;
+    case EVP_PKEY_FALCONPADDED512:
+      algo_obj = OBJ_nid2obj(NID_falconpadded512);
+      break;
+    case EVP_PKEY_MAYO1:
+      algo_obj = OBJ_nid2obj(NID_mayo1);
+      break;
+    case EVP_PKEY_MAYO2:
+      algo_obj = OBJ_nid2obj(NID_mayo2);
+      break;
+    case EVP_PKEY_MAYO3:
+      algo_obj = OBJ_nid2obj(NID_mayo3);
+      break;
+    case EVP_PKEY_MAYO5:
+      algo_obj = OBJ_nid2obj(NID_mayo5);
+      break;
+    case EVP_PKEY_P256_MAYO2:
+      algo_obj = OBJ_nid2obj(NID_p256_mayo2);
+      break;
+    case EVP_PKEY_P384_MAYO3:
+      algo_obj = OBJ_nid2obj(NID_p384_mayo3);
+      break;
+    case EVP_PKEY_P521_MAYO5:
+      algo_obj = OBJ_nid2obj(NID_p521_mayo5);
+      break;
+    case EVP_PKEY_SNOVA2454:
+      algo_obj = OBJ_nid2obj(NID_snova2454);
+      break;
+    case EVP_PKEY_SNOVA2454ESK:
+      algo_obj = OBJ_nid2obj(NID_snova2454esk);
+      break;
+    case EVP_PKEY_SNOVA37172:
+      algo_obj = OBJ_nid2obj(NID_snova37172);
+      break;
+    case EVP_PKEY_SNOVA2455:
+      algo_obj = OBJ_nid2obj(NID_snova2455);
+      break;
+    case EVP_PKEY_SNOVA2965:
+      algo_obj = OBJ_nid2obj(NID_snova2965);
+      break;
+    case EVP_PKEY_SLHDSASHA2128S:
+      algo_obj = OBJ_nid2obj(NID_slhdsasha2128s);
+      break;
+    case EVP_PKEY_SLHDSASHA2128F:
+      algo_obj = OBJ_nid2obj(NID_slhdsasha2128f);
+      break;
+    case EVP_PKEY_SLHDSASHA2192S:
+      algo_obj = OBJ_nid2obj(NID_slhdsasha2192s);
+      break;
+    case EVP_PKEY_SLHDSASHA2192F:
+      algo_obj = OBJ_nid2obj(NID_slhdsasha2192f);
+      break;
+    case EVP_PKEY_SLHDSASHA2256S:
+      algo_obj = OBJ_nid2obj(NID_slhdsasha2256s);
+      break;
+    case EVP_PKEY_SLHDSASHA2256F:
+      algo_obj = OBJ_nid2obj(NID_slhdsasha2256f);
+      break;
+    case EVP_PKEY_SLHDSASHAKE128S:
+      algo_obj = OBJ_nid2obj(NID_slhdsashake128s);
+      break;
+    case EVP_PKEY_SLHDSASHAKE128F:
+      algo_obj = OBJ_nid2obj(NID_slhdsashake128f);
+      break;
+    case EVP_PKEY_SLHDSASHAKE192S:
+      algo_obj = OBJ_nid2obj(NID_slhdsashake192s);
+      break;
+    case EVP_PKEY_SLHDSASHAKE192F:
+      algo_obj = OBJ_nid2obj(NID_slhdsashake192f);
+      break;
+    case EVP_PKEY_SLHDSASHAKE256S:
+      algo_obj = OBJ_nid2obj(NID_slhdsashake256s);
+      break;
+    case EVP_PKEY_SLHDSASHAKE256F:
+      algo_obj = OBJ_nid2obj(NID_slhdsashake256f);
+      break;
 ///// OQS_TEMPLATE_FRAGMENT_CHECK_PKEY_ID_END
-      ) {
-    // The NID == EVP_PKEY_id for ED25519 and the OQS schemes
-    return X509_ALGOR_set0(algor, OBJ_nid2obj(pkey_id), V_ASN1_UNDEF, nullptr);
+    case EVP_PKEY_ML_DSA_44:
+      algo_obj = OBJ_nid2obj(NID_ML_DSA_44);
+      break;
+    case EVP_PKEY_ML_DSA_65:
+      algo_obj = OBJ_nid2obj(NID_ML_DSA_65);
+      break;
+    case EVP_PKEY_ML_DSA_87:
+      algo_obj = OBJ_nid2obj(NID_ML_DSA_87);
+      break;
+  }
+  if (algo_obj != nullptr) {
+    return X509_ALGOR_set0(algor, algo_obj, V_ASN1_UNDEF, nullptr);
   }
 
   // Default behavior: look up the OID for the algorithm/hash pair and encode
@@ -124,8 +200,8 @@ int x509_digest_sign_algorithm(EVP_MD_CTX *ctx, X509_ALGOR *algor) {
   return X509_ALGOR_set0(algor, OBJ_nid2obj(sign_nid), paramtype, nullptr);
 }
 
-int x509_digest_verify_init(EVP_MD_CTX *ctx, const X509_ALGOR *sigalg,
-                            EVP_PKEY *pkey) {
+int bssl::x509_digest_verify_init(EVP_MD_CTX *ctx, const X509_ALGOR *sigalg,
+                                  EVP_PKEY *pkey) {
   // Convert the signature OID into digest and public key OIDs.
   int sigalg_nid = OBJ_obj2nid(sigalg->algorithm);
   int digest_nid, pkey_nid;
@@ -154,7 +230,10 @@ int x509_digest_verify_init(EVP_MD_CTX *ctx, const X509_ALGOR *sigalg,
     if (sigalg_nid == NID_rsassaPss) {
       return x509_rsa_pss_to_ctx(ctx, sigalg, pkey);
     }
-    if (sigalg_nid == NID_ED25519) {
+    if (sigalg_nid == NID_ED25519 || sigalg_nid == NID_ML_DSA_44 ||
+        sigalg_nid == NID_ML_DSA_65 || sigalg_nid == NID_ML_DSA_87) {
+      // These algorithms require that parameters be absent (Ed25519: RFC 8410
+      // section 3, ML-DSA: RFC 9881 section 2).
       if (sigalg->parameter != nullptr) {
         OPENSSL_PUT_ERROR(X509, X509_R_INVALID_PARAMETER);
         return 0;

@@ -34,6 +34,8 @@
 #include "../test/wycheproof_util.h"
 #include "internal.h"
 
+
+BSSL_NAMESPACE_BEGIN
 namespace {
 
 // kLimitedImplementation indicates that tests that assume a generic AEAD
@@ -58,7 +60,7 @@ constexpr uint32_t kSkipIOVec = 1 << 5;
 
 struct KnownAEAD {
   const char name[40];
-  const EVP_AEAD *(*func)(void);
+  const EVP_AEAD *(*func)();
   const char *test_vectors;
   uint32_t flags;
 
@@ -139,6 +141,10 @@ static const struct KnownAEAD kAEADs[] = {
      "des_ede3_cbc_sha1_tls_implicit_iv_tests.txt",
      kLimitedImplementation | kVariableTag, /*required_ad_length=*/11},
 
+    {"AES_128_CBC_SHA256_TLS", EVP_aead_aes_128_cbc_sha256_tls,
+     "aes_128_cbc_sha256_tls_tests.txt", kLimitedImplementation | kVariableTag,
+     /*required_ad_length=*/11},
+
     {"AES_128_CTR_HMAC_SHA256", EVP_aead_aes_128_ctr_hmac_sha256,
      "aes_128_ctr_hmac_sha256.txt", kCanTruncateTags},
 
@@ -198,7 +204,7 @@ TEST_P(PerAEADTest, TestVector) {
       ASSERT_TRUE(tag_len);
     }
 
-    bssl::ScopedEVP_AEAD_CTX ctx;
+    ScopedEVP_AEAD_CTX ctx;
     ASSERT_TRUE(EVP_AEAD_CTX_init_with_direction(
         ctx.get(), aead(), key.data(), key.size(), tag_len, evp_aead_seal));
 
@@ -276,10 +282,6 @@ TEST_P(PerAEADTest, TestVector) {
 
 TEST_P(PerAEADTest, TestExtraInput) {
   const KnownAEAD &aead_config = GetParam();
-  if (!aead()->seal_scatter_supports_extra_in) {
-    return;
-  }
-
   FileTestGTest(GetParam().TestVectorPath().c_str(), [&](FileTest *t) {
     if (t->HasAttribute("NO_SEAL") ||  //
         t->HasAttribute("FAILS") ||    //
@@ -296,15 +298,26 @@ TEST_P(PerAEADTest, TestExtraInput) {
     ASSERT_TRUE(t->GetBytes(&ct, "CT"));
     ASSERT_TRUE(t->GetBytes(&tag, "TAG"));
 
-    bssl::ScopedEVP_AEAD_CTX ctx;
-    ASSERT_TRUE(EVP_AEAD_CTX_init(ctx.get(), aead(), key.data(), key.size(),
-                                  tag.size(), nullptr));
+    size_t tag_len = tag.size();
+    if (t->HasAttribute("TAG_LEN")) {
+      // Legacy AEADs are MAC-then-encrypt and may include padding in the TAG
+      // field. TAG_LEN contains the actual size of the digest in that case.
+      std::string tag_len_str;
+      ASSERT_TRUE(t->GetAttribute(&tag_len_str, "TAG_LEN"));
+      tag_len = strtoul(tag_len_str.c_str(), nullptr, 10);
+      ASSERT_TRUE(tag_len);
+    }
+
     std::vector<uint8_t> out_tag(EVP_AEAD_max_overhead(aead()) + in.size());
     std::vector<uint8_t> out(in.size());
 
     for (size_t extra_in_size = 0; extra_in_size < in.size(); extra_in_size++) {
-      size_t tag_bytes_written;
       SCOPED_TRACE(extra_in_size);
+
+      ScopedEVP_AEAD_CTX ctx;
+      ASSERT_TRUE(EVP_AEAD_CTX_init_with_direction(
+          ctx.get(), aead(), key.data(), key.size(), tag_len, evp_aead_seal));
+      size_t tag_bytes_written;
       ASSERT_TRUE(EVP_AEAD_CTX_seal_scatter(
           ctx.get(), out.data(), out_tag.data(), &tag_bytes_written,
           out_tag.size(), nonce.data(), nonce.size(), in.data(),
@@ -319,6 +332,25 @@ TEST_P(PerAEADTest, TestExtraInput) {
       EXPECT_EQ(Bytes(ct), Bytes(out.data(), in.size()));
       EXPECT_EQ(Bytes(tag), Bytes(out_tag.data() + extra_in_size,
                                   tag_bytes_written - extra_in_size));
+
+      // Bounds on the tag output should be checked.
+      {
+        std::vector<uint8_t> tag_buf(extra_in_size == 0 ? 0
+                                                        : extra_in_size - 1);
+        EXPECT_FALSE(EVP_AEAD_CTX_seal_scatter(
+            ctx.get(), out.data(), tag_buf.data(), &tag_bytes_written,
+            tag_buf.size(), nonce.data(), nonce.size(), in.data(),
+            in.size() - extra_in_size, in.data() + in.size() - extra_in_size,
+            extra_in_size, ad.data(), ad.size()));
+      }
+      {
+        std::vector<uint8_t> tag_buf(extra_in_size + tag.size() - 1);
+        EXPECT_FALSE(EVP_AEAD_CTX_seal_scatter(
+            ctx.get(), out.data(), tag_buf.data(), &tag_bytes_written,
+            tag_buf.size(), nonce.data(), nonce.size(), in.data(),
+            in.size() - extra_in_size, in.data() + in.size() - extra_in_size,
+            extra_in_size, ad.data(), ad.size()));
+      }
     }
   });
 }
@@ -343,7 +375,7 @@ TEST_P(PerAEADTest, TestVectorScatterGather) {
       ASSERT_TRUE(tag_len);
     }
 
-    bssl::ScopedEVP_AEAD_CTX ctx;
+    ScopedEVP_AEAD_CTX ctx;
     ASSERT_TRUE(EVP_AEAD_CTX_init_with_direction(
         ctx.get(), aead(), key.data(), key.size(), tag_len, evp_aead_seal));
 
@@ -454,8 +486,8 @@ class TestIOVecs {
     return (*this = other.Clone());
   }
 
-  static TestIOVecs Split(bssl::Span<const uint8_t> inp,
-                          std::vector<size_t> splits, bool in_place) {
+  static TestIOVecs Split(Span<const uint8_t> inp, std::vector<size_t> splits,
+                          bool in_place) {
     TestIOVecs ret;
     for (size_t i = 0; i <= splits.size(); i++) {
       size_t start = i == 0 ? 0 : splits[i - 1];
@@ -466,11 +498,11 @@ class TestIOVecs {
     return ret;
   }
 
-  bssl::Span<const CRYPTO_IOVEC> iovecs() const { return iovecs_; }
+  Span<const CRYPTO_IOVEC> iovecs() const { return iovecs_; }
 
-  bssl::Span<const CRYPTO_IVEC> ivecs() const { return ivecs_; }
+  Span<const CRYPTO_IVEC> ivecs() const { return ivecs_; }
 
-  void Append(bssl::Span<const uint8_t> inp, bool in_place = false) {
+  void Append(Span<const uint8_t> inp, bool in_place = false) {
     CRYPTO_IOVEC iovec;
     iovec.len = inp.size();
     buffers_.emplace_back(inp.begin(), inp.end());
@@ -498,7 +530,7 @@ class TestIOVecs {
   TestIOVecs Clone() const {
     TestIOVecs out;
     for (const CRYPTO_IOVEC &iovec : iovecs_) {
-      out.Append(bssl::Span(iovec.in, iovec.len),
+      out.Append(Span(iovec.in, iovec.len),
                  /*in_place=*/iovec.in == iovec.out);
     }
     return out;
@@ -604,7 +636,7 @@ void RunSealvTests(const KnownAEAD &aead_config, bool in_place) {
          InterestingSplitsForLength(ad.size(), /*block_size=*/16)) {
       SCOPED_TRACE(FormatSplits(adsplits));
       TestIOVecs advecs = TestIOVecs::Split(ad, adsplits, in_place);
-      bssl::ScopedEVP_AEAD_CTX ctx;
+      ScopedEVP_AEAD_CTX ctx;
       for (const auto &splits :
            InterestingSplitsForLength(in.size(), /*block_size=*/16)) {
         if (!adsplits.empty() && !splits.empty()) {
@@ -621,20 +653,10 @@ void RunSealvTests(const KnownAEAD &aead_config, bool in_place) {
         TestIOVecs iovecs = TestIOVecs::Split(in, splits, in_place);
         std::vector<uint8_t> out_tag(EVP_AEAD_max_overhead(aead_config.func()));
         size_t out_tag_len;
-        int ret = EVP_AEAD_CTX_sealv(
+        ASSERT_TRUE(EVP_AEAD_CTX_sealv(
             ctx.get(), iovecs.iovecs().data(), iovecs.iovecs().size(),
             out_tag.data(), &out_tag_len, out_tag.size(), nonce.data(),
-            nonce.size(), advecs.ivecs().data(), advecs.ivecs().size());
-
-        // Skip encryption for AEADs that don't implement sealv().
-        // TODO(crbug.com/383343306): Remove this check once all AEADs do.
-        if (!ret && ERR_equals(ERR_peek_error(), ERR_LIB_CIPHER,
-                               CIPHER_R_CTRL_NOT_IMPLEMENTED)) {
-          t->SkipCurrent();
-          return;
-        }
-
-        ASSERT_TRUE(ret);
+            nonce.size(), advecs.ivecs().data(), advecs.ivecs().size()));
         out_tag.resize(out_tag_len);
         EXPECT_EQ(Bytes(ct), Bytes(iovecs.Output()));
         EXPECT_EQ(Bytes(tag), Bytes(out_tag));
@@ -672,7 +694,7 @@ void RunOpenvDetachedTests(const KnownAEAD &aead_config, bool in_place) {
          InterestingSplitsForLength(ad.size(), /*block_size=*/16)) {
       SCOPED_TRACE(FormatSplits(adsplits));
       TestIOVecs advecs = TestIOVecs::Split(ad, adsplits, in_place);
-      bssl::ScopedEVP_AEAD_CTX ctx;
+      ScopedEVP_AEAD_CTX ctx;
       for (const auto &splits :
            InterestingSplitsForLength(ct.size(), /*block_size=*/16)) {
         if (!adsplits.empty() && !splits.empty()) {
@@ -790,7 +812,7 @@ void RunOpenvTests(const KnownAEAD &aead_config, bool in_place) {
          InterestingSplitsForLength(ad.size(), /*block_size=*/16)) {
       SCOPED_TRACE(FormatSplits(adsplits));
       TestIOVecs advecs = TestIOVecs::Split(ad, adsplits, in_place);
-      bssl::ScopedEVP_AEAD_CTX ctx;
+      ScopedEVP_AEAD_CTX ctx;
       for (const auto &splits :
            InterestingSplitsForLength(combined.size(), /*block_size=*/16)) {
         if (!adsplits.empty() && !splits.empty()) {
@@ -935,10 +957,6 @@ TEST_P(PerAEADTest, CleanupAfterInitFailure) {
 }
 
 TEST_P(PerAEADTest, TruncatedTags) {
-  if (!(GetParam().flags & kCanTruncateTags)) {
-    return;
-  }
-
   uint8_t key[EVP_AEAD_MAX_KEY_LENGTH];
   OPENSSL_memset(key, 0, sizeof(key));
   const size_t key_len = EVP_AEAD_key_length(aead());
@@ -949,10 +967,16 @@ TEST_P(PerAEADTest, TruncatedTags) {
   const size_t nonce_len = EVP_AEAD_nonce_length(aead());
   ASSERT_GE(sizeof(nonce), nonce_len);
 
-  const size_t tag_len = GetParam().minimum_tag_length.value_or(1);
-  bssl::ScopedEVP_AEAD_CTX ctx;
-  ASSERT_TRUE(EVP_AEAD_CTX_init(ctx.get(), aead(), key, key_len, tag_len,
-                                nullptr /* ENGINE */));
+  static const uint8_t ad[32] = {0};
+  const size_t ad_len = GetParam().required_ad_length.value_or(16);
+  ASSERT_LE(ad_len, sizeof(ad));
+
+  size_t tag_len = GetParam().minimum_tag_length.value_or(1);
+  if (!(GetParam().flags & kCanTruncateTags)) {
+    // Can't truncate. Still worth running the tests to ensure memory
+    // correctness.
+    tag_len = EVP_AEAD_max_tag_len(aead());
+  }
 
   const uint8_t plaintext[1] = {'A'};
 
@@ -961,9 +985,41 @@ TEST_P(PerAEADTest, TruncatedTags) {
   constexpr uint8_t kSentinel = 42;
   OPENSSL_memset(ciphertext, kSentinel, sizeof(ciphertext));
 
+  const size_t expected_overhead =
+      tag_len + EVP_AEAD_max_overhead(aead()) - EVP_AEAD_max_tag_len(aead());
+  size_t expected_ciphertext_len = sizeof(plaintext) + expected_overhead;
+
+  ScopedEVP_AEAD_CTX ctx;
+  ASSERT_TRUE(EVP_AEAD_CTX_init_with_direction(ctx.get(), aead(), key, key_len,
+                                               tag_len, evp_aead_seal));
+
+  if (EVP_AEAD_CTX_seal(ctx.get(), ciphertext, &ciphertext_len,
+                        expected_ciphertext_len - 1, nonce, nonce_len,
+                        plaintext, sizeof(plaintext), ad, ad_len)) {
+    // Never write more bytes than the caller said is available.
+    ASSERT_LE(ciphertext_len, expected_ciphertext_len - 1);
+    for (size_t i = ciphertext_len; i < sizeof(ciphertext); i++) {
+      // Sealing must not write past where it said it did.
+      EXPECT_EQ(kSentinel, ciphertext[i])
+          << "Sealing wrote off the end of the buffer.";
+    }
+    ASSERT_TRUE(GetParam().flags & kLimitedImplementation)
+        << "Got a shorter ciphertext with shorter-than-expected AEAD length, "
+           "even though this AEAD is meant to be full featured and should "
+           "respect the tag length initially provided to init perfectly.";
+  }
+
+  OPENSSL_memset(ciphertext, kSentinel, sizeof(ciphertext));
+
+  ctx.Reset();
+  ASSERT_TRUE(EVP_AEAD_CTX_init_with_direction(ctx.get(), aead(), key, key_len,
+                                               tag_len, evp_aead_seal));
+
   ASSERT_TRUE(EVP_AEAD_CTX_seal(ctx.get(), ciphertext, &ciphertext_len,
-                                sizeof(ciphertext), nonce, nonce_len, plaintext,
-                                sizeof(plaintext), nullptr /* ad */, 0));
+                                expected_ciphertext_len, nonce, nonce_len,
+                                plaintext, sizeof(plaintext), ad, ad_len));
+  // Never write more bytes than the caller said is available.
+  ASSERT_LE(ciphertext_len, expected_ciphertext_len);
 
   for (size_t i = ciphertext_len; i < sizeof(ciphertext); i++) {
     // Sealing must not write past where it said it did.
@@ -971,22 +1027,32 @@ TEST_P(PerAEADTest, TruncatedTags) {
         << "Sealing wrote off the end of the buffer.";
   }
 
-  const size_t overhead_used = ciphertext_len - sizeof(plaintext);
-  const size_t expected_overhead =
-      tag_len + EVP_AEAD_max_overhead(aead()) - EVP_AEAD_max_tag_len(aead());
-  EXPECT_EQ(overhead_used, expected_overhead)
-      << "AEAD is probably ignoring request to truncate tags.";
+  if (!(GetParam().flags & kLimitedImplementation)) {
+    EXPECT_EQ(ciphertext_len, expected_ciphertext_len)
+        << "AEAD is probably ignoring request to truncate tags.";
+  }
 
-  uint8_t plaintext2[sizeof(plaintext) + 16];
+  uint8_t plaintext2[sizeof(plaintext) + 64];
   OPENSSL_memset(plaintext2, kSentinel, sizeof(plaintext2));
 
+  ctx.Reset();
+  ASSERT_TRUE(EVP_AEAD_CTX_init_with_direction(ctx.get(), aead(), key, key_len,
+                                               tag_len, evp_aead_open));
+
   size_t plaintext2_len;
-  ASSERT_TRUE(EVP_AEAD_CTX_open(
-      ctx.get(), plaintext2, &plaintext2_len, sizeof(plaintext2), nonce,
-      nonce_len, ciphertext, ciphertext_len, nullptr /* ad */, 0))
+  ASSERT_TRUE(EVP_AEAD_CTX_open(ctx.get(), plaintext2, &plaintext2_len,
+                                sizeof(plaintext2), nonce, nonce_len,
+                                ciphertext, ciphertext_len, ad, ad_len))
       << "Opening with truncated tag didn't work.";
 
-  for (size_t i = plaintext2_len; i < sizeof(plaintext2); i++) {
+  size_t max_touched_len = plaintext2_len;
+  if (GetParam().flags & kLimitedImplementation) {
+    // Limited AEADs may use additional buffer space up to the ciphertext
+    // length, provided it fits in the plaintext buffer.
+    max_touched_len = std::max(max_touched_len, ciphertext_len);
+  }
+
+  for (size_t i = max_touched_len; i < sizeof(plaintext2); i++) {
     // Likewise, opening should also stay within bounds.
     EXPECT_EQ(kSentinel, plaintext2[i])
         << "Opening wrote off the end of the buffer.";
@@ -1005,7 +1071,7 @@ TEST_P(PerAEADTest, AliasedBuffers) {
   const size_t max_overhead = EVP_AEAD_max_overhead(aead());
 
   std::vector<uint8_t> key(key_len, 'a');
-  bssl::ScopedEVP_AEAD_CTX ctx;
+  ScopedEVP_AEAD_CTX ctx;
   ASSERT_TRUE(EVP_AEAD_CTX_init(ctx.get(), aead(), key.data(), key_len,
                                 EVP_AEAD_DEFAULT_TAG_LENGTH, nullptr));
 
@@ -1089,7 +1155,7 @@ TEST_P(PerAEADTest, UnalignedInput) {
   ASSERT_GE(sizeof(ad) - 1, ad_len);
 
   // Encrypt some input.
-  bssl::ScopedEVP_AEAD_CTX ctx;
+  ScopedEVP_AEAD_CTX ctx;
   ASSERT_TRUE(EVP_AEAD_CTX_init_with_direction(
       ctx.get(), aead(), key + 1, key_len, EVP_AEAD_DEFAULT_TAG_LENGTH,
       evp_aead_seal));
@@ -1118,7 +1184,7 @@ TEST_P(PerAEADTest, Overflow) {
   uint8_t key[EVP_AEAD_MAX_KEY_LENGTH];
   OPENSSL_memset(key, 'K', sizeof(key));
 
-  bssl::ScopedEVP_AEAD_CTX ctx;
+  ScopedEVP_AEAD_CTX ctx;
   const size_t max_tag_len = EVP_AEAD_max_tag_len(aead());
   ASSERT_TRUE(EVP_AEAD_CTX_init_with_direction(ctx.get(), aead(), key,
                                                EVP_AEAD_key_length(aead()),
@@ -1164,7 +1230,7 @@ TEST_P(PerAEADTest, InvalidNonceLength) {
     uint8_t buf[256];
     size_t len;
     std::vector<uint8_t> nonce(nonce_len);
-    bssl::ScopedEVP_AEAD_CTX ctx;
+    ScopedEVP_AEAD_CTX ctx;
     ASSERT_TRUE(EVP_AEAD_CTX_init_with_direction(
         ctx.get(), aead(), kZeros, EVP_AEAD_key_length(aead()),
         EVP_AEAD_DEFAULT_TAG_LENGTH, evp_aead_seal));
@@ -1238,11 +1304,11 @@ TEST_P(PerAEADTest, ABI) {
   const size_t key_len = EVP_AEAD_key_length(aead());
   ASSERT_LE(key_len, sizeof(key));
 
-  bssl::ScopedEVP_AEAD_CTX ctx_seal;
+  ScopedEVP_AEAD_CTX ctx_seal;
   ASSERT_TRUE(
       CHECK_ABI(aead_ctx_init_for_seal, ctx_seal.get(), aead(), key, key_len));
 
-  bssl::ScopedEVP_AEAD_CTX ctx_open;
+  ScopedEVP_AEAD_CTX ctx_open;
   ASSERT_TRUE(
       CHECK_ABI(aead_ctx_init_for_open, ctx_open.get(), aead(), key, key_len));
 
@@ -1332,7 +1398,7 @@ TEST(AEADTest, AESCCMLargeAD) {
   static const std::vector<uint8_t> kTag = {0x4a, 0x31, 0x82, 0x96};
 
   // Test AES-128-CCM-Bluetooth.
-  bssl::ScopedEVP_AEAD_CTX ctx;
+  ScopedEVP_AEAD_CTX ctx;
   ASSERT_TRUE(EVP_AEAD_CTX_init(ctx.get(), EVP_aead_aes_128_ccm_bluetooth(),
                                 kKey.data(), kKey.size(),
                                 EVP_AEAD_DEFAULT_TAG_LENGTH, nullptr));
@@ -1376,7 +1442,7 @@ static void RunWycheproofTestCase(FileTest *t, const EVP_AEAD *aead) {
   std::vector<uint8_t> ct_and_tag = ct;
   ct_and_tag.insert(ct_and_tag.end(), tag.begin(), tag.end());
 
-  bssl::ScopedEVP_AEAD_CTX ctx;
+  ScopedEVP_AEAD_CTX ctx;
   ASSERT_TRUE(EVP_AEAD_CTX_init(ctx.get(), aead, key.data(), key.size(),
                                 tag_size, nullptr));
   std::vector<uint8_t> out(msg.size());
@@ -1548,10 +1614,10 @@ TEST(AEADTest, ForEachBlockRange) {
        }) {
     SCOPED_TRACE(in_str);
 
-    bssl::Span<const uint8_t> in_span = bssl::StringAsBytes(in_str);
+    Span<const uint8_t> in_span = StringAsBytes(in_str);
     std::vector<uint8_t> want(in_str.size(), 'X');
     ebg13(in_span.data(), want.data(), in_span.size());
-    std::string_view want_str = bssl::BytesAsStringView(want);
+    std::string_view want_str = BytesAsStringView(want);
 
     for (const auto &splits :
          InterestingSplitsForLength(in_span.size(), /*block_size=*/16)) {
@@ -1589,3 +1655,4 @@ TEST(AEADTest, ForEachBlockRange) {
 }
 
 }  // namespace
+BSSL_NAMESPACE_END

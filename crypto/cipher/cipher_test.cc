@@ -38,6 +38,9 @@
 #include "./internal.h"
 
 
+BSSL_NAMESPACE_BEGIN
+namespace {
+
 static const EVP_CIPHER *GetCipher(const std::string &name) {
   if (name == "DES-CBC") {
     return EVP_des_cbc();
@@ -140,12 +143,11 @@ static const char *APIToString(API api) {
 
 // MaybeCopyCipherContext, if |copy| is true, replaces |*ctx| with a, hopefully
 // equivalent, copy of it.
-static bool MaybeCopyCipherContext(bool copy,
-                                   bssl::UniquePtr<EVP_CIPHER_CTX> *ctx) {
+static bool MaybeCopyCipherContext(bool copy, UniquePtr<EVP_CIPHER_CTX> *ctx) {
   if (!copy) {
     return true;
   }
-  bssl::UniquePtr<EVP_CIPHER_CTX> ctx2(EVP_CIPHER_CTX_new());
+  UniquePtr<EVP_CIPHER_CTX> ctx2(EVP_CIPHER_CTX_new());
   if (!ctx2 || !EVP_CIPHER_CTX_copy(ctx2.get(), ctx->get())) {
     return false;
   }
@@ -155,24 +157,22 @@ static bool MaybeCopyCipherContext(bool copy,
 
 static void TestCipherAPI(const EVP_CIPHER *cipher, Operation op, bool padding,
                           bool copy, bool in_place, API api, size_t chunk_size,
-                          bssl::Span<const uint8_t> key,
-                          bssl::Span<const uint8_t> iv,
-                          bssl::Span<const uint8_t> plaintext,
-                          bssl::Span<const uint8_t> ciphertext,
-                          bssl::Span<const uint8_t> aad,
-                          bssl::Span<const uint8_t> tag) {
+                          Span<const uint8_t> key, Span<const uint8_t> iv,
+                          Span<const uint8_t> plaintext,
+                          Span<const uint8_t> ciphertext,
+                          Span<const uint8_t> aad, Span<const uint8_t> tag) {
   SCOPED_TRACE(APIToString(api));
 
   bool encrypt = op == Operation::kEncrypt;
   bool is_custom_cipher =
       EVP_CIPHER_flags(cipher) & EVP_CIPH_FLAG_CUSTOM_CIPHER;
-  bssl::Span<const uint8_t> in = encrypt ? plaintext : ciphertext;
-  bssl::Span<const uint8_t> expected = encrypt ? ciphertext : plaintext;
+  Span<const uint8_t> in = encrypt ? plaintext : ciphertext;
+  Span<const uint8_t> expected = encrypt ? ciphertext : plaintext;
   bool is_aead = EVP_CIPHER_mode(cipher) == EVP_CIPH_GCM_MODE;
 
   // Some |EVP_CIPHER|s take a variable-length key, and need to first be
   // configured with the key length, which requires configuring the cipher.
-  bssl::UniquePtr<EVP_CIPHER_CTX> ctx(EVP_CIPHER_CTX_new());
+  UniquePtr<EVP_CIPHER_CTX> ctx(EVP_CIPHER_CTX_new());
   ASSERT_TRUE(ctx);
   ASSERT_TRUE(EVP_CipherInit_ex(ctx.get(), cipher, /*engine=*/nullptr,
                                 /*key=*/nullptr, /*iv=*/nullptr,
@@ -253,7 +253,7 @@ static void TestCipherAPI(const EVP_CIPHER *cipher, Operation op, bool padding,
   std::vector<uint8_t> result(max_out);
   if (in_place) {
     std::copy(in.begin(), in.end(), result.begin());
-    in = bssl::Span(result).first(in.size());
+    in = Span(result).first(in.size());
   }
 
   size_t total = 0;
@@ -350,13 +350,14 @@ static void TestCipherAPI(const EVP_CIPHER *cipher, Operation op, bool padding,
   }
 }
 
-static void TestLowLevelAPI(
-    const EVP_CIPHER *cipher, Operation op, bool in_place, size_t chunk_size,
-    bssl::Span<const uint8_t> key, bssl::Span<const uint8_t> iv,
-    bssl::Span<const uint8_t> plaintext, bssl::Span<const uint8_t> ciphertext) {
+static void TestLowLevelAPI(const EVP_CIPHER *cipher, Operation op,
+                            bool in_place, size_t chunk_size,
+                            Span<const uint8_t> key, Span<const uint8_t> iv,
+                            Span<const uint8_t> plaintext,
+                            Span<const uint8_t> ciphertext) {
   bool encrypt = op == Operation::kEncrypt;
-  bssl::Span<const uint8_t> in = encrypt ? plaintext : ciphertext;
-  bssl::Span<const uint8_t> expected = encrypt ? ciphertext : plaintext;
+  Span<const uint8_t> in = encrypt ? plaintext : ciphertext;
+  Span<const uint8_t> expected = encrypt ? ciphertext : plaintext;
   int nid = EVP_CIPHER_nid(cipher);
   bool is_ctr = nid == NID_aes_128_ctr || nid == NID_aes_192_ctr ||
                 nid == NID_aes_256_ctr;
@@ -385,7 +386,7 @@ static void TestLowLevelAPI(
   } else {
     result.resize(expected.size());
   }
-  bssl::Span<uint8_t> out = bssl::Span(result);
+  Span<uint8_t> out = Span(result);
   // Input and output sizes for all the low-level APIs should match.
   ASSERT_EQ(in.size(), out.size());
 
@@ -460,20 +461,20 @@ static size_t RoundDown(size_t n, size_t block_size) {
 }
 
 static void TestSizedAPIRangeChecks(const EVP_CIPHER *cipher, Operation op,
-                                    bool padding, bssl::Span<const uint8_t> key,
-                                    bssl::Span<const uint8_t> iv,
-                                    bssl::Span<const uint8_t> plaintext,
-                                    bssl::Span<const uint8_t> ciphertext,
-                                    bssl::Span<const uint8_t> aad,
-                                    bssl::Span<const uint8_t> tag) {
+                                    bool padding, Span<const uint8_t> key,
+                                    Span<const uint8_t> iv,
+                                    Span<const uint8_t> plaintext,
+                                    Span<const uint8_t> ciphertext,
+                                    Span<const uint8_t> aad,
+                                    Span<const uint8_t> tag) {
   bool encrypt = op == Operation::kEncrypt;
-  bssl::Span<const uint8_t> in = encrypt ? plaintext : ciphertext;
-  bssl::Span<const uint8_t> expected = encrypt ? ciphertext : plaintext;
+  Span<const uint8_t> in = encrypt ? plaintext : ciphertext;
+  Span<const uint8_t> expected = encrypt ? ciphertext : plaintext;
   bool is_aead = EVP_CIPHER_mode(cipher) == EVP_CIPH_GCM_MODE;
 
   // Some |EVP_CIPHER|s take a variable-length key, and need to first be
   // configured with the key length, which requires configuring the cipher.
-  bssl::UniquePtr<EVP_CIPHER_CTX> ctx(EVP_CIPHER_CTX_new());
+  UniquePtr<EVP_CIPHER_CTX> ctx(EVP_CIPHER_CTX_new());
   ASSERT_TRUE(ctx);
   ASSERT_TRUE(EVP_CipherInit_ex(ctx.get(), cipher, /*engine=*/nullptr,
                                 /*key=*/nullptr, /*iv=*/nullptr,
@@ -522,7 +523,7 @@ static void TestSizedAPIRangeChecks(const EVP_CIPHER *cipher, Operation op,
           SizedAPIFailCase::kUpdate2, SizedAPIFailCase::kFinal}) {
       SCOPED_TRACE(SizedAPIFailCaseToString(fail_case));
 
-      bssl::UniquePtr<EVP_CIPHER_CTX> thisctx(EVP_CIPHER_CTX_new());
+      UniquePtr<EVP_CIPHER_CTX> thisctx(EVP_CIPHER_CTX_new());
       ASSERT_TRUE(thisctx);
       ASSERT_TRUE(EVP_CIPHER_CTX_copy(thisctx.get(), ctx.get()));
 
@@ -532,7 +533,7 @@ static void TestSizedAPIRangeChecks(const EVP_CIPHER *cipher, Operation op,
               ? std::max(in.size(), size_t{1}) - 1
               : in.size(),
           block_size);
-      bssl::Span<const uint8_t> in1 = in.first(len_to_split);
+      Span<const uint8_t> in1 = in.first(len_to_split);
       size_t update1_size = RoundDown(
           (padding && !encrypt)
               // When decrypting, the final block will not be output right away.
@@ -540,7 +541,7 @@ static void TestSizedAPIRangeChecks(const EVP_CIPHER *cipher, Operation op,
               : in1.size(),
           block_size);
       size_t update2_size = update_size - update1_size;
-      bssl::Span<const uint8_t> in2 = in.subspan(len_to_split);
+      Span<const uint8_t> in2 = in.subspan(len_to_split);
       size_t final_size = expected.size() - update1_size - update2_size;
 
       // Now, finally, the cipher is ready to be abused.
@@ -598,17 +599,13 @@ static void TestSizedAPIRangeChecks(const EVP_CIPHER *cipher, Operation op,
 }
 
 static void TestCipher(const EVP_CIPHER *cipher, Operation input_op,
-                       bool padding, bssl::Span<const uint8_t> key,
-                       bssl::Span<const uint8_t> iv,
-                       bssl::Span<const uint8_t> plaintext,
-                       bssl::Span<const uint8_t> ciphertext,
-                       bssl::Span<const uint8_t> aad,
-                       bssl::Span<const uint8_t> tag) {
+                       bool padding, Span<const uint8_t> key,
+                       Span<const uint8_t> iv, Span<const uint8_t> plaintext,
+                       Span<const uint8_t> ciphertext, Span<const uint8_t> aad,
+                       Span<const uint8_t> tag) {
   size_t block_size = EVP_CIPHER_block_size(cipher);
-  std::vector<Operation> ops;
-  if (input_op == Operation::kBoth) {
-    ops = {Operation::kEncrypt, Operation::kDecrypt};
-  } else {
+  std::vector<Operation> ops = {Operation::kEncrypt, Operation::kDecrypt};
+  if (input_op != Operation::kBoth) {
     ops = {input_op};
   }
   for (Operation op : ops) {
@@ -882,10 +879,9 @@ TEST(CipherTest, GCMIncrementingIV) {
                                    8, 9, 10, 11, 12, 13, 14, 15};
   static const uint8_t kInput[] = {'h', 'e', 'l', 'l', 'o'};
 
-  auto expect_iv = [&](EVP_CIPHER_CTX *ctx, bssl::Span<const uint8_t> iv,
-                       bool enc) {
+  auto expect_iv = [&](EVP_CIPHER_CTX *ctx, Span<const uint8_t> iv, bool enc) {
     // Make a reference ciphertext.
-    bssl::ScopedEVP_CIPHER_CTX ref;
+    ScopedEVP_CIPHER_CTX ref;
     ASSERT_TRUE(EVP_EncryptInit_ex(ref.get(), kCipher, /*impl=*/nullptr,
                                    kKey, /*iv=*/nullptr));
     ASSERT_TRUE(EVP_CIPHER_CTX_ctrl(ref.get(), EVP_CTRL_AEAD_SET_IVLEN,
@@ -937,7 +933,7 @@ TEST(CipherTest, GCMIncrementingIV) {
     static const uint8_t kIV3[12] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14};
     static const uint8_t kIV4[12] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15};
 
-    bssl::ScopedEVP_CIPHER_CTX ctx;
+    ScopedEVP_CIPHER_CTX ctx;
     ASSERT_TRUE(EVP_EncryptInit_ex(ctx.get(), kCipher, /*impl=*/nullptr, kKey,
                                    /*iv=*/nullptr));
     ASSERT_TRUE(EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_AEAD_SET_IV_FIXED, -1,
@@ -960,7 +956,7 @@ TEST(CipherTest, GCMIncrementingIV) {
     uint8_t suffix[8];
     ASSERT_TRUE(EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_GCM_IV_GEN,
                                     sizeof(suffix), suffix));
-    EXPECT_EQ(Bytes(suffix), Bytes(bssl::Span(kIV3).last(sizeof(suffix))));
+    EXPECT_EQ(Bytes(suffix), Bytes(Span(kIV3).last(sizeof(suffix))));
     ASSERT_NO_FATAL_FAILURE(expect_iv(ctx.get(), kIV3, /*enc=*/true));
 
     // A length of -1 returns the whole IV.
@@ -974,7 +970,7 @@ TEST(CipherTest, GCMIncrementingIV) {
     static const uint8_t kIV1[12] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12};
     static const uint8_t kIV2[12] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13};
 
-    bssl::ScopedEVP_CIPHER_CTX ctx;
+    ScopedEVP_CIPHER_CTX ctx;
     ASSERT_TRUE(EVP_DecryptInit_ex(ctx.get(), kCipher, /*impl=*/nullptr, kKey,
                                    /*iv=*/nullptr));
     ASSERT_TRUE(EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_AEAD_SET_IV_FIXED, -1,
@@ -1001,7 +997,7 @@ TEST(CipherTest, GCMIncrementingIV) {
     static const uint8_t kIV3[12] = {0xff, 0xff, 0xff, 0xff, 0x00, 0x00,
                                      0x00, 0x00, 0x00, 0x00, 0x00, 0x01};
 
-    bssl::ScopedEVP_CIPHER_CTX ctx;
+    ScopedEVP_CIPHER_CTX ctx;
     ASSERT_TRUE(EVP_EncryptInit_ex(ctx.get(), kCipher, /*impl=*/nullptr, kKey,
                                    /*iv=*/nullptr));
     ASSERT_TRUE(EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_AEAD_SET_IV_FIXED, -1,
@@ -1036,7 +1032,7 @@ TEST(CipherTest, GCMIncrementingIV) {
                                      0xff, 0xff, 0x00, 0x00, 0x00, 0x00,
                                      0x00, 0x00, 0x00, 0x01};
 
-    bssl::ScopedEVP_CIPHER_CTX ctx;
+    ScopedEVP_CIPHER_CTX ctx;
     ASSERT_TRUE(EVP_EncryptInit_ex(ctx.get(), kCipher, /*impl=*/nullptr, kKey,
                                    /*iv=*/nullptr));
     ASSERT_TRUE(EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_AEAD_SET_IVLEN,
@@ -1067,7 +1063,7 @@ TEST(CipherTest, GCMIncrementingIV) {
     // final IV.
     const uint8_t kIV[12] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12};
 
-    bssl::ScopedEVP_CIPHER_CTX ctx;
+    ScopedEVP_CIPHER_CTX ctx;
     ASSERT_TRUE(EVP_DecryptInit_ex(ctx.get(), kCipher, /*impl=*/nullptr, kKey,
                                    /*iv=*/nullptr));
     ASSERT_TRUE(EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_AEAD_SET_IV_FIXED, 4,
@@ -1084,7 +1080,7 @@ TEST(CipherTest, GCMIncrementingIV) {
     const uint8_t kIV[16] = {1, 2,  3,  4,  5,  6,  7,  8,
                              9, 10, 11, 12, 13, 14, 15, 16};
 
-    bssl::ScopedEVP_CIPHER_CTX ctx;
+    ScopedEVP_CIPHER_CTX ctx;
     ASSERT_TRUE(EVP_DecryptInit_ex(ctx.get(), kCipher, /*impl=*/nullptr, kKey,
                                    /*iv=*/nullptr));
     ASSERT_TRUE(EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_AEAD_SET_IVLEN,
@@ -1104,7 +1100,7 @@ TEST(CipherTest, GCMIncrementingIV) {
     const uint8_t kIV[16] = {1, 2,  3,  4,  5,  6,  7,  8,
                              9, 10, 11, 12, 13, 14, 15, 16};
 
-    bssl::ScopedEVP_CIPHER_CTX ctx;
+    ScopedEVP_CIPHER_CTX ctx;
     ASSERT_TRUE(EVP_DecryptInit_ex(ctx.get(), kCipher, /*impl=*/nullptr, kKey,
                                    /*iv=*/nullptr));
 
@@ -1142,7 +1138,7 @@ TEST(CipherTest, GCMIncrementingIV) {
   {
     // When encrypting, setting a fixed IV randomizes the counter portion.
     const uint8_t kFixedIV[4] = {1, 2, 3, 4};
-    bssl::ScopedEVP_CIPHER_CTX ctx;
+    ScopedEVP_CIPHER_CTX ctx;
     ASSERT_TRUE(EVP_EncryptInit_ex(ctx.get(), kCipher, /*impl=*/nullptr, kKey,
                                    /*iv=*/nullptr));
     ASSERT_TRUE(EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_AEAD_SET_IV_FIXED,
@@ -1166,10 +1162,10 @@ TEST(CipherTest, GCMIncrementingIV) {
     ASSERT_NO_FATAL_FAILURE(expect_iv(ctx.get(), iv, /*enc=*/true));
   }
 
-    {
+  {
     // Same as above, but with a larger IV.
     const uint8_t kFixedIV[8] = {1, 2, 3, 4, 5, 6, 7, 8};
-    bssl::ScopedEVP_CIPHER_CTX ctx;
+    ScopedEVP_CIPHER_CTX ctx;
     ASSERT_TRUE(EVP_EncryptInit_ex(ctx.get(), kCipher, /*impl=*/nullptr, kKey,
                                    /*iv=*/nullptr));
     ASSERT_TRUE(EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_AEAD_SET_IVLEN,
@@ -1195,3 +1191,147 @@ TEST(CipherTest, GCMIncrementingIV) {
     ASSERT_NO_FATAL_FAILURE(expect_iv(ctx.get(), iv, /*enc=*/true));
   }
 }
+
+TEST(CipherTest, SetIVLengthResets) {
+  const EVP_CIPHER *kCipher = EVP_aes_128_gcm();
+  static const uint8_t kKey[16] = {};
+  static const uint8_t kIV[12] = {};
+
+  {
+    // Set an IV...
+    ScopedEVP_CIPHER_CTX ctx;
+    ASSERT_TRUE(EVP_EncryptInit_ex(ctx.get(), kCipher, /*impl=*/nullptr,
+                                   /*key=*/nullptr, kIV));
+    // But then change the length, invalidating the IV.
+    ASSERT_TRUE(
+        EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_AEAD_SET_IVLEN, 64, nullptr));
+    // Configuring the key should not be enough...
+    ASSERT_TRUE(EVP_EncryptInit_ex(ctx.get(), /*cipher=*/nullptr,
+                                   /*impl=*/nullptr, kKey,
+                                   /*iv=*/nullptr));
+    // ...to perform any operation.
+    uint8_t in[1] = {0};
+    uint8_t out[1];
+    int out_len;
+    EXPECT_FALSE(EVP_EncryptUpdate(ctx.get(), out, &out_len, in, sizeof(in)));
+  }
+
+  {
+    // Changing IV length should also reset the unusual IV generation feature.
+    ScopedEVP_CIPHER_CTX ctx;
+    ASSERT_TRUE(EVP_EncryptInit_ex(ctx.get(), kCipher, /*impl=*/nullptr, kKey,
+                                   /*iv=*/nullptr));
+    ASSERT_TRUE(EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_AEAD_SET_IV_FIXED, 4,
+                                    const_cast<uint8_t *>(kIV)));
+    ASSERT_TRUE(
+        EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_AEAD_SET_IVLEN, 64, nullptr));
+    uint8_t counter[8];
+    EXPECT_FALSE(EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_GCM_IV_GEN,
+                                     sizeof(counter), counter));
+  }
+
+  {
+    // Set an IV...
+    ScopedEVP_CIPHER_CTX ctx;
+    ASSERT_TRUE(EVP_EncryptInit_ex(ctx.get(), kCipher, /*impl=*/nullptr,
+                                   /*key=*/nullptr, kIV));
+    // ...and then perform a no-op IV length change.
+    ASSERT_TRUE(
+        EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_AEAD_SET_IVLEN, 12, nullptr));
+    // This time the IV is left alone. Some applications expect this to work.
+    ASSERT_TRUE(EVP_EncryptInit_ex(ctx.get(), /*cipher=*/nullptr,
+                                   /*impl=*/nullptr, kKey,
+                                   /*iv=*/nullptr));
+    uint8_t in[1] = {0};
+    uint8_t out[1];
+    int out_len;
+    EXPECT_TRUE(EVP_EncryptUpdate(ctx.get(), out, &out_len, in, sizeof(in)));
+  }
+}
+
+// EVP_CIPHER's buffer management for AES-GCM's variable-length IV is messy.
+// Ensure it is correct even if the caller encrypts in a contrived way.
+TEST(CipherTest, GCMRepeatedlyChangeIVLength) {
+  const uint8_t kKey[16] = {0, 1, 2,  3,  4,  5,  6,  7,
+                            8, 9, 10, 11, 12, 13, 14, 15};
+  const uint8_t kInput[] = {'h', 'e', 'l', 'l', 'o'};
+  const std::vector<int> kLengthSequences[] = {
+      // Keep making it bigger, all allocated.
+      {64, 128, 256},
+      // Keep making it bigger, all within the built-in buffer.
+      {12, 13, 14, 15, 16},
+      // Make it smaller, all allocated.
+      {256, 128, 64},
+      // Make it smaller, all within the built-in buffer.
+      {12, 11, 10, 9},
+      // As we go down and back up, don't lose track of which buffer it is.
+      {256, 128, 64, 32, 16, 8, 4, 8, 16},
+      {256, 128, 64, 32, 16, 8, 4, 8, 16, 32, 64, 128},
+  };
+  for (const auto &length_seq : kLengthSequences) {
+    SCOPED_TRACE(testing::PrintToString(length_seq));
+
+    // Compute the expected output.
+    UniquePtr<EVP_CIPHER_CTX> ctx(EVP_CIPHER_CTX_new());
+    ASSERT_TRUE(ctx);
+    ASSERT_TRUE(EVP_EncryptInit_ex(ctx.get(), EVP_aes_128_gcm(),
+                                   /*impl=*/nullptr, kKey,
+                                   /*iv=*/nullptr));
+    ASSERT_TRUE(EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_AEAD_SET_IVLEN,
+                                    length_seq.back(), nullptr));
+    std::vector<uint8_t> iv(length_seq.back());
+    ASSERT_TRUE(EVP_EncryptInit_ex(ctx.get(), /*cipher=*/nullptr,
+                                   /*impl=*/nullptr, /*key=*/nullptr,
+                                   iv.data()));
+    uint8_t expected_ciphertext[sizeof(kInput)];
+    size_t len;
+    ASSERT_TRUE(EVP_EncryptUpdate_ex(ctx.get(), expected_ciphertext, &len,
+                                     sizeof(expected_ciphertext), kInput,
+                                     sizeof(kInput)));
+    ASSERT_EQ(len, sizeof(expected_ciphertext));
+    ASSERT_TRUE(EVP_EncryptFinal_ex2(ctx.get(), nullptr, &len, 0));
+    uint8_t expected_tag[12];
+    ASSERT_TRUE(EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_AEAD_GET_TAG,
+                                    sizeof(expected_tag), expected_tag));
+
+    for (bool copy : {false, true}) {
+      SCOPED_TRACE(copy);
+
+      ctx.reset(EVP_CIPHER_CTX_new());
+      ASSERT_TRUE(ctx);
+      ASSERT_TRUE(EVP_EncryptInit_ex(ctx.get(), EVP_aes_128_gcm(),
+                                     /*impl=*/nullptr, kKey,
+                                     /*iv=*/nullptr));
+      ASSERT_TRUE(MaybeCopyCipherContext(copy, &ctx));
+      // Simulate a caller that cannot make up its mind about the IV length.
+      for (int iv_len : length_seq) {
+        ASSERT_TRUE(EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_AEAD_SET_IVLEN,
+                                        iv_len, nullptr));
+        ASSERT_TRUE(MaybeCopyCipherContext(copy, &ctx));
+      }
+      // Finish the encryption.
+      ASSERT_TRUE(EVP_EncryptInit_ex(ctx.get(), /*cipher=*/nullptr,
+                                     /*impl=*/nullptr, /*key=*/nullptr,
+                                     iv.data()));
+      ASSERT_TRUE(MaybeCopyCipherContext(copy, &ctx));
+      uint8_t ciphertext[sizeof(kInput)];
+      ASSERT_TRUE(EVP_EncryptUpdate_ex(ctx.get(), ciphertext, &len,
+                                       sizeof(ciphertext), kInput,
+                                       sizeof(kInput)));
+      ASSERT_TRUE(MaybeCopyCipherContext(copy, &ctx));
+      ASSERT_EQ(len, sizeof(ciphertext));
+      ASSERT_TRUE(EVP_EncryptFinal_ex2(ctx.get(), nullptr, &len, 0));
+      ASSERT_TRUE(MaybeCopyCipherContext(copy, &ctx));
+      uint8_t tag[12];
+      ASSERT_TRUE(EVP_CIPHER_CTX_ctrl(ctx.get(), EVP_CTRL_AEAD_GET_TAG,
+                                      sizeof(tag), tag));
+
+      // The answer should have been the same.
+      EXPECT_EQ(Bytes(ciphertext), Bytes(expected_ciphertext));
+      EXPECT_EQ(Bytes(tag), Bytes(expected_tag));
+    }
+  }
+}
+
+}  // namespace
+BSSL_NAMESPACE_END

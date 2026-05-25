@@ -19,6 +19,10 @@
 
 #include <openssl/base.h>
 #include <openssl/bytestring.h>
+#include <openssl/mem.h>
+#include <openssl/sha2.h>
+#include <openssl/span.h>
+
 #include "cert_error_params.h"
 #include "cert_errors.h"
 #include "common_cert_errors.h"
@@ -26,9 +30,6 @@
 #include "input.h"
 #include "merkle_tree.h"
 #include "name_constraints.h"
-#include "openssl/mem.h"
-#include "openssl/sha2.h"
-#include "openssl/span.h"
 #include "parse_certificate.h"
 #include "parse_values.h"
 #include "signature_algorithm.h"
@@ -1139,7 +1140,8 @@ static bool VerifyMTC(const ParsedCertificate &cert,
   CBS mtc_proof(cert.signature_value().bytes());
   uint64_t start, end;
   CBS inclusion_proof, signatures;
-  if (!CBS_get_u64(&mtc_proof, &start) || !CBS_get_u64(&mtc_proof, &end) ||
+  if (cert.signature_value().unused_bits() != 0 ||
+      !CBS_get_u64(&mtc_proof, &start) || !CBS_get_u64(&mtc_proof, &end) ||
       !CBS_get_u16_length_prefixed(&mtc_proof, &inclusion_proof) ||
       !CBS_get_u16_length_prefixed(&mtc_proof, &signatures) ||
       CBS_len(&mtc_proof) != 0) {

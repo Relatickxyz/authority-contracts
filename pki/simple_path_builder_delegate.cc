@@ -100,12 +100,9 @@ bool SimplePathBuilderDelegate::IsSignatureAlgorithmAcceptable(
     case SignatureAlgorithm::kMayo2:
     case SignatureAlgorithm::kMayo3:
     case SignatureAlgorithm::kMayo5:
-    case SignatureAlgorithm::kMldsa44:
-    case SignatureAlgorithm::kP256_mldsa44:
-    case SignatureAlgorithm::kMldsa65:
-    case SignatureAlgorithm::kP384_mldsa65:
-    case SignatureAlgorithm::kMldsa87:
-    case SignatureAlgorithm::kP521_mldsa87:
+    case SignatureAlgorithm::kP256_mayo2:
+    case SignatureAlgorithm::kP384_mayo3:
+    case SignatureAlgorithm::kP521_mayo5:
     case SignatureAlgorithm::kSnova2454:
     case SignatureAlgorithm::kSnova2454esk:
     case SignatureAlgorithm::kSnova37172:
@@ -128,6 +125,9 @@ bool SimplePathBuilderDelegate::IsSignatureAlgorithmAcceptable(
     case SignatureAlgorithm::kRsaPssSha384:
     case SignatureAlgorithm::kRsaPssSha512:
     case SignatureAlgorithm::kMtcProofDraftDavidben08:
+    case SignatureAlgorithm::kMldsa44:
+    case SignatureAlgorithm::kMldsa65:
+    case SignatureAlgorithm::kMldsa87:
       return true;
   }
   return false;
@@ -160,6 +160,12 @@ bool SimplePathBuilderDelegate::IsPublicKeyAcceptable(EVP_PKEY *public_key,
   }
 
   if (IS_OQS_PKEY(pkey_id)) {
+    return true;
+  }
+
+  if (pkey_id == EVP_PKEY_ML_DSA_44 || pkey_id == EVP_PKEY_ML_DSA_65 ||
+      pkey_id == EVP_PKEY_ML_DSA_87) {
+    // ML-DSA keys are acceptable.
     return true;
   }
 
